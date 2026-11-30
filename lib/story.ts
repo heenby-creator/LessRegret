@@ -28,8 +28,11 @@ export const STORY_CATEGORY_SLUGS: CategorySlug[] = CATEGORIES.map((c) => c.slug
 
 /**
  * 당시 연령대 칩 — 값(value)은 DB 에 그대로 들어가는 표기다.
- * `story_submissions.age_group` 은 아래 다섯 값 중 하나만 받는다.
+ * `story_submissions.age_group` 은 아래 여덟 값 중 하나만 받는다.
  * 영문 화면은 같은 값을 영문 라벨로만 보여 준다(저장 값은 언어와 무관하게 하나).
+ *
+ * 카드 덱의 1탭 연령 필터(lib/ages.ts)와는 별개다 — 그쪽은 카드 데이터의
+ * targetAge 다섯 값(`20대·30대` 등)을 그대로 쓰고, 여기 제보함만 여덟 칸으로 나눈다.
  */
 export interface StoryAgeGroup {
   value: string;
@@ -38,11 +41,14 @@ export interface StoryAgeGroup {
 }
 
 export const STORY_AGE_GROUPS: StoryAgeGroup[] = [
-  { value: '20·30대', ko: '20·30대', en: '20s–30s' },
-  { value: '30·40대', ko: '30·40대', en: '30s–40s' },
-  { value: '40·50대', ko: '40·50대', en: '40s–50s' },
-  { value: '50·60대 이상', ko: '50·60대 이상', en: '50s–60s+' },
-  { value: '전 연령', ko: '전 연령', en: 'All ages' },
+  { value: '유년기', ko: '유년기', en: 'Childhood' },
+  { value: '10대', ko: '10대', en: '10s' },
+  { value: '20대', ko: '20대', en: '20s' },
+  { value: '30대', ko: '30대', en: '30s' },
+  { value: '40대', ko: '40대', en: '40s' },
+  { value: '50대', ko: '50대', en: '50s' },
+  { value: '60대', ko: '60대', en: '60s' },
+  { value: '70대 이상', ko: '70대 이상', en: '70s+' },
 ];
 
 export const STORY_AGE_VALUES: string[] = STORY_AGE_GROUPS.map((g) => g.value);

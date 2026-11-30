@@ -24,7 +24,9 @@ CREATE INDEX IF NOT EXISTS card_pledges_card_lang_created_idx
 
 -- 3단계 큐레이션 사연 제보함.
 --   category  : 6대 카테고리 키(love/work/money/family/body/self)
---   age_group : '20·30대' | '30·40대' | '40·50대' | '50·60대 이상' | '전 연령'
+--   age_group : '유년기' | '10대' | '20대' | '30대' | '40대' | '50대' | '60대' | '70대 이상'
+--               (제보함 8단계. 카드 덱의 연령 필터와는 별개이며, 8단계 이전 접수분은
+--                '20·30대'·'30·40대'·'40·50대'·'50·60대 이상'·'전 연령' 값으로 남아 있다)
 --   contact   : 이메일 주소만 담는다(선택). 공개하지 않고 채택 안내에만 쓴다.
 --   status    : pending(기본) → 검수 후 featured / archived
 CREATE TABLE IF NOT EXISTS story_submissions (

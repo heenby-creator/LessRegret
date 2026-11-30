@@ -97,9 +97,9 @@ public/images/               챕터별 점묘 배경(bg-career·family·health·
 ## 사연 제보함 (3단계)
 
 - 진입: 홈(`/ko`, `/en`)의 카드 덱 아래, 푸터 위에 조용한 카드형 배너(`StoryInvite`)를 둔다 — `당신의 후회 사연도 들려주세요` / `Share a regret you learned from` → `/[lang]/submit`.
-- 제보 페이지(`/[lang]/submit`): 주제 6개 중 택1 칩, 당시 연령대 5개 중 택1 칩, 사연 본문(15~500자·글자 수 표시), `그때로 돌아간다면 / 해주고 싶은 한 마디`(선택·120자), `이메일 주소`(선택·100자·비공개, 형식 검증), 익명 가공·카드 소개 동의(필수). 접수되면 감사 화면에서 `홈으로 돌아가기` / `다른 사연 하나 더 남기기`를 준다.
+- 제보 페이지(`/[lang]/submit`): 주제 6개 중 택1 칩, 당시 연령대 8개(유년기·10대~70대 이상) 중 택1 칩, 사연 본문(15~500자·글자 수 표시), `그때로 돌아간다면 / 해주고 싶은 한 마디`(선택·120자), `이메일 주소`(선택·100자·비공개, 형식 검증), 익명 가공·카드 소개 동의(필수). 접수되면 감사 화면에서 `홈으로 돌아가기` / `다른 사연 하나 더 남기기`를 준다.
 - API: `POST /api/submissions` — `{ lang, category, ageGroup, story, takeaway, contact, consent }`
-  - `category` 는 6대 카테고리 키(`love`·`work`·`money`·`family`·`body`·`self`), `ageGroup` 은 `20·30대`·`30·40대`·`40·50대`·`50·60대 이상`·`전 연령` 중 하나. 그 밖의 값은 400(`invalid_category`·`invalid_age`).
+  - `category` 는 6대 카테고리 키(`love`·`work`·`money`·`family`·`body`·`self`), `ageGroup` 은 `유년기`·`10대`·`20대`·`30대`·`40대`·`50대`·`60대`·`70대 이상` 중 하나. 그 밖의 값은 400(`invalid_category`·`invalid_age`).
   - 본문은 `<>` 와 제어문자를 지우고 문단 줄바꿈만 남긴 뒤 15~500자(코드포인트 기준)로 검사한다. 본문·한 마디의 링크·이메일 주소는 400(`story_link`·`takeaway_link`)으로 막고, 이메일 주소(`contact`) 칸은 선택이라 빈 값을 허용하고, 값이 있으면 100자 이하·표준 형식(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)만 받는다. 어긋나면 400(`invalid_email`, 한국어/영어 `message` 동봉).
   - IP당 10분에 3건 레이트리밋(`story_submit` 이벤트와 별개로 서버에서 강제). 성공 응답은 `{ ok, id, status, storage }`.
 - 저장소는 2단계와 같다 — `DATABASE_URL` 이 있으면 Neon Postgres(`story_submissions`), 없으면 인메모리 fallback. `status` 는 접수 시 `pending` 이고 검수 후 `featured`/`archived` 로 바꾼다. 이메일 주소(`contact` 컬럼)는 사이트 어디에도 렌더하지 않는다(채택 안내용).
