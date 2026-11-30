@@ -58,6 +58,7 @@ export type CardText = Pick<
   | 'oneLinerEn'
   | 'actionTagsKo'
   | 'actionTagsEn'
+  | 'targetAge'
   | 'artifactPhoto'
   | 'artifactPhotoCaptionKo'
   | 'artifactPhotoCaptionEn'
@@ -88,6 +89,7 @@ export function toDeckCards(list: Card[] = cards): CardText[] {
     oneLinerEn: card.oneLinerEn,
     actionTagsKo: card.actionTagsKo,
     actionTagsEn: card.actionTagsEn,
+    targetAge: card.targetAge,
     artifactPhoto: card.artifactPhoto,
     artifactPhotoCaptionKo: card.artifactPhotoCaptionKo,
     artifactPhotoCaptionEn: card.artifactPhotoCaptionEn,

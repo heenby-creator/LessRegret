@@ -14,6 +14,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
+import { AGE_ALL, AGE_SEGMENTS, ageFilterLabel, matchesAge } from '@/lib/ages';
 import { CATEGORIES, CATEGORY_BY_SLUG, SITE_URL, type Category } from '@/lib/categories';
 import {
   type CardText,
@@ -206,6 +207,7 @@ function clampText(text: string, max: number): string {
 export default function CardDeck({ cards, lang }: CardDeckProps) {
   const isKo = lang === 'ko';
   const [selectedCat, setSelectedCat] = useState<string>('all');
+  const [selectedAge, setSelectedAge] = useState<string>(AGE_ALL);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -237,9 +239,24 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
   }, []);
 
   const filteredCards = useMemo(
-    () => (selectedCat === 'all' ? cards : cards.filter((c) => c.categorySlug === selectedCat)),
-    [cards, selectedCat],
+    () =>
+      cards.filter(
+        (c) =>
+          (selectedCat === 'all' || c.categorySlug === selectedCat) &&
+          matchesAge(c.targetAge, selectedAge),
+      ),
+    [cards, selectedCat, selectedAge],
   );
+
+  /** 연령 칩마다 몇 장이 걸리는지 (전 연령 포함 · 고른 주제 안에서). */
+  const ageCounts = useMemo(() => {
+    const scoped = selectedCat === 'all' ? cards : cards.filter((c) => c.categorySlug === selectedCat);
+    const map: Record<string, number> = {};
+    for (const segment of AGE_SEGMENTS) {
+      map[segment.key] = scoped.filter((c) => matchesAge(c.targetAge, segment.key)).length;
+    }
+    return map;
+  }, [cards, selectedCat]);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -249,7 +266,8 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
     return map;
   }, [cards]);
 
-  const card = filteredCards[currentIndex] || filteredCards[0];
+  // 연령 × 주제 조합에 카드가 없을 수 있으므로 훅 계산용으로는 첫 카드를 비워 두지 않는다.
+  const card = filteredCards[currentIndex] || filteredCards[0] || cards[0];
 
   useEffect(() => {
     setCurrentIndex((index) => (index < filteredCards.length ? index : 0));
@@ -262,6 +280,21 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
     trackEvent('filter_category', { category: slug, lang });
   };
 
+  const selectAge = (key: string) => {
+    setSelectedAge(key);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    trackEvent('filter_age', { age: key, lang });
+  };
+
+  /** 연령 × 주제 조합에 카드가 하나도 없을 때 전체로 돌린다. */
+  const resetFilters = () => {
+    setSelectedCat('all');
+    setSelectedAge(AGE_ALL);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  };
+
   /** 카드가 펼쳐질 때 한 번 GA4 로 알린다(앞면 클릭·키보드·그리드). */
   const trackCardExpand = useCallback(() => {
     trackEvent('card_expand', { card_id: card.id, category: card.categorySlug, lang });
@@ -269,11 +302,13 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
 
   const nextCard = useCallback(() => {
     setIsFlipped(false);
+    if (!filteredCards.length) return;
     setCurrentIndex((prev) => (prev + 1) % filteredCards.length);
   }, [filteredCards.length]);
 
   const prevCard = useCallback(() => {
     setIsFlipped(false);
+    if (!filteredCards.length) return;
     setCurrentIndex((prev) => (prev - 1 + filteredCards.length) % filteredCards.length);
   }, [filteredCards.length]);
 
@@ -496,10 +531,53 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
             </button>
           ))}
         </div>
+
+        {/* 연령 필터 — 카드에 적힌 targetAge 다섯 값을 그대로 칩으로 옮겼다. */}
+        <div
+          className="flex flex-wrap items-center gap-1 pb-2"
+          role="group"
+          aria-label={isKo ? '연령대 필터' : 'Age filter'}
+        >
+          <span className="shrink-0 pr-1 text-[10px] tracking-[0.18em] text-inkFaint">
+            {isKo ? '연령' : 'AGE'}
+          </span>
+          <button
+            type="button"
+            onClick={() => selectAge(AGE_ALL)}
+            aria-pressed={selectedAge === AGE_ALL}
+            className={`shrink-0 px-2 py-1 rounded-full border text-[11px] transition-colors ${
+              selectedAge === AGE_ALL
+                ? 'border-ink bg-ink text-paper font-medium'
+                : 'border-borderSoft bg-transparent text-inkMuted hover:text-ink hover:border-ink/30'
+            }`}
+          >
+            {isKo ? '전체' : 'All'}
+          </button>
+          {AGE_SEGMENTS.map((segment) => (
+            <button
+              key={segment.key}
+              type="button"
+              onClick={() => selectAge(segment.key)}
+              aria-pressed={selectedAge === segment.key}
+              className={`shrink-0 px-2 py-1 rounded-full border text-[11px] transition-colors ${
+                selectedAge === segment.key
+                  ? 'border-ink bg-ink text-paper font-medium'
+                  : 'border-borderSoft bg-transparent text-inkMuted hover:text-ink hover:border-ink/30'
+              }`}
+            >
+              {isKo ? segment.ko : segment.en}
+              <span className="ml-1 hidden md:inline text-[10px] opacity-55">{ageCounts[segment.key]}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* PC: 보기 전환 + 키보드 안내 */}
-      <div className="hidden md:flex max-w-xl mx-auto w-full items-center justify-between gap-3 mb-4 mt-1">
+      <div
+        className={`${
+          filteredCards.length === 0 ? 'hidden' : 'hidden md:flex'
+        } max-w-xl mx-auto w-full items-center justify-between gap-3 mb-4 mt-1`}
+      >
         <p className="text-[10.5px] text-inkFaint">
           {viewMode === 'grid'
             ? isKo
@@ -539,8 +617,30 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
         </div>
       </div>
 
+      {/* ── 연령 × 주제 조합에 카드가 없을 때 ── */}
+      {filteredCards.length === 0 && (
+        <div className="max-w-xl mx-auto w-full py-16 text-center">
+          <p className="font-serif text-[16px] leading-relaxed text-ink">
+            {isKo ? '이 조합의 카드는 아직 없어요' : 'No cards in this combination yet'}
+          </p>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-inkMuted">
+            {isKo
+              ? '다른 연령대나 주제를 골라 보세요.'
+              : 'Try another age group or chapter.'}
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink text-paper text-[12px] font-medium hover:bg-ink/90 transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            {isKo ? '전체 카드 보기' : 'Show all cards'}
+          </button>
+        </div>
+      )}
+
       {/* ── 덱 보기 ── */}
-      <div className={viewMode === 'grid' ? 'hidden' : 'block'}>
+      <div className={viewMode === 'grid' || filteredCards.length === 0 ? 'hidden' : 'block'}>
         <div className="max-w-xl mx-auto w-full">
           <div className="relative">
             {/* PC: 카드 바깥 좌우 화살표 */}
@@ -815,6 +915,9 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
               </span>
               <span className="text-[10px] text-inkFaint">
                 {selectedCat === 'all' ? (isKo ? '전체' : 'All') : isKo ? category.ko : category.en}
+                {selectedAge !== AGE_ALL && (
+                  <> · {ageFilterLabel(selectedAge, isKo ? 'ko' : 'en')}</>
+                )}
               </span>
             </div>
 
@@ -837,7 +940,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
       </div>
 
       {/* ── 그리드(전체 펼쳐보기) 보기 — PC ── */}
-      <div className={viewMode === 'grid' ? 'block' : 'hidden'}>
+      <div className={viewMode === 'grid' && filteredCards.length > 0 ? 'block' : 'hidden'}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {filteredCards.map((item, index) => {
             const itemCategory = CATEGORIES.find((c) => c.slug === item.categorySlug) || CATEGORIES[0];

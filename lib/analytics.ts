@@ -18,6 +18,8 @@ export interface AnalyticsEventMap {
   share_link: { card_id: string; lang: string };
   /** 카테고리 필터 탭 (전체 포함) */
   filter_category: { category: string; lang: string };
+  /** 연령 필터 칩 (전체 포함). age 는 '2030'·'3040'·'4050'·'5060'·'all' */
+  filter_age: { age: string; lang: string };
   /** 한/영 언어 전환 */
   switch_language: { to_lang: string };
 }

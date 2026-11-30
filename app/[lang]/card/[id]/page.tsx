@@ -18,6 +18,7 @@ import {
   titleOf,
 } from '@/lib/cards';
 import { CATEGORIES, LOCALES, SITE_URL } from '@/lib/categories';
+import { targetAgeLabel } from '@/lib/ages';
 
 export function generateStaticParams() {
   const params: { lang: string; id: string }[] = [];
@@ -112,7 +113,7 @@ export default function CardDetailPage({
           <span className="w-6 h-[1.5px]" style={{ backgroundColor: category?.accent ?? '#C2A382' }} />
           <span>{regretTypeOf(card, isKo ? 'ko' : 'en')}</span>
           <span>·</span>
-          <span>{isKo ? card.targetAge : 'All ages'}</span>
+          <span>{targetAgeLabel(card.targetAge, isKo ? 'ko' : 'en')}</span>
         </div>
       </header>
 

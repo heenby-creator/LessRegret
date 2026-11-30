@@ -25,10 +25,15 @@ const REQUIRED = [
   'id', 'category', 'categoryEn', 'categorySlug', 'title', 'titleEn',
   'storyKo', 'storyEn', 'quoteKo', 'quoteEn', 'quoteAttrKo', 'quoteAttrEn',
   'source', 'sourceEn', 'sourceShortKo', 'sourceShortEn', 'sourceUrl',
-  'oneLiner', 'oneLinerEn', 'actionTagsKo', 'actionTagsEn',
+  'oneLiner', 'oneLinerEn', 'actionTagsKo', 'actionTagsEn', 'targetAge',
 ];
 const EN_FIELDS = ['categoryEn', 'titleEn', 'storyEn', 'quoteEn', 'quoteAttrEn', 'sourceEn', 'sourceShortEn', 'oneLinerEn'];
 const HANGUL = /[가-힣]/;
+
+/** lib/ages.ts 의 1탭 연령 필터와 같은 값. 연령 칩에 빈 칸이 생기지 않도록 검증한다. */
+const TARGET_AGES = ['20대·30대', '30대·40대', '40대·50대', '50대·60대', '전 연령'];
+const AGE_SEGMENTS = ['20대·30대', '30대·40대', '40대·50대', '50대·60대'];
+const AGE_EVERYONE = '전 연령';
 
 const problems = [];
 if (cards.length < 1) problems.push('카드가 한 장도 없다');
@@ -70,7 +75,16 @@ for (const card of cards) {
   titles.add(card.title);
   titlesEn.add(card.titleEn);
 
+  if (!TARGET_AGES.includes(card.targetAge))
+    problems.push(`${id}: 알 수 없는 targetAge (${card.targetAge ?? '없음'})`);
+
   if (!/^https:\/\//.test(card.sourceUrl ?? '')) problems.push(`${id}: 출처 URL 형식 오류`);
+}
+
+// 연령 필터 칩마다 카드가 한 장 이상 걸려야 한다(빈 칸 방지).
+for (const segment of AGE_SEGMENTS) {
+  const n = cards.filter((c) => c.targetAge === segment || c.targetAge === AGE_EVERYONE).length;
+  if (n === 0) problems.push(`연령 필터 ${segment}: 카드 없음`);
 }
 
 // 번호는 01부터 카드 수까지 빈틈없이 이어져야 한다.
@@ -96,3 +110,6 @@ const counts = {};
 for (const card of cards) counts[card.category] = (counts[card.category] ?? 0) + 1;
 console.log(`✅ 카드 ${cards.length}장 · ID 01–${lastId} · 한/영 필드 분리 검증 통과`);
 console.log('   ' + Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(' · '));
+const ageCounts = {};
+for (const card of cards) ageCounts[card.targetAge] = (ageCounts[card.targetAge] ?? 0) + 1;
+console.log('   연령 ' + TARGET_AGES.map((age) => `${age} ${ageCounts[age] ?? 0}`).join(' · '));
