@@ -1,5 +1,6 @@
 /**
- * LessRegret 2단계 저장소 — 카드별 '나도 공감해요' 수와 '오늘 나의 한 줄 다짐'.
+ * LessRegret 저장소 — 2단계 카드별 '나도 공감해요' 수·'오늘 나의 한 줄 다짐' 과
+ * 3단계 '큐레이션 사연 제보함'(story_submissions).
  *
  * 1) DATABASE_URL 또는 POSTGRES_URL 이 있으면 Neon Postgres(@neondatabase/serverless)로 간다.
  *    스키마는 sql/schema.sql 과 같고, 첫 요청에서 IF NOT EXISTS 로 한 번 확인한다.
@@ -27,6 +28,29 @@ export interface InteractionsPayload {
   storage: StorageMode;
 }
 
+/** 3단계 — 사연 제보 한 건. */
+export interface StoredSubmission {
+  id: string;
+  lang: string;
+  category: string;
+  ageGroup: string;
+  story: string;
+  takeaway: string | null;
+  contact: string | null;
+  status: string;
+  createdAt: string;
+}
+
+/** 저장 직전의 제보 값 — 검증·정리(lib/story.ts)를 마친 뒤에만 넘어온다. */
+export interface NewSubmission {
+  lang: string;
+  category: string;
+  ageGroup: string;
+  story: string;
+  takeaway: string;
+  contact: string;
+}
+
 const CONNECTION_STRING = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
 export const hasDatabase = CONNECTION_STRING.length > 0;
 
@@ -45,6 +69,21 @@ const SCHEMA_STATEMENTS = [
    )`,
   `CREATE INDEX IF NOT EXISTS card_pledges_card_lang_created_idx
      ON card_pledges (card_id, lang, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS story_submissions (
+     id         BIGSERIAL   PRIMARY KEY,
+     lang       TEXT        NOT NULL DEFAULT 'ko',
+     category   TEXT        NOT NULL,
+     age_group  TEXT        NOT NULL,
+     story      TEXT        NOT NULL,
+     takeaway   TEXT,
+     contact    TEXT,
+     status     TEXT        NOT NULL DEFAULT 'pending',
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   )`,
+  `CREATE INDEX IF NOT EXISTS story_submissions_created_idx
+     ON story_submissions (created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS story_submissions_status_created_idx
+     ON story_submissions (status, created_at DESC)`,
 ];
 
 type SqlClient = ReturnType<typeof neon>;
@@ -54,6 +93,18 @@ interface MemoryStore {
   empathies: Map<string, number>;
   pledges: { id: number; cardId: string; lang: string; text: string; createdAt: string }[];
   nextPledgeId: number;
+  submissions: {
+    id: number;
+    lang: string;
+    category: string;
+    ageGroup: string;
+    story: string;
+    takeaway: string | null;
+    contact: string | null;
+    status: string;
+    createdAt: string;
+  }[];
+  nextSubmissionId: number;
   /** 레이트리밋 기록: key → 요청 시각(ms) 목록 */
   rate: Map<string, number[]>;
 }
@@ -70,6 +121,8 @@ function memory(): MemoryStore {
       empathies: new Map(),
       pledges: [],
       nextPledgeId: 1,
+      submissions: [],
+      nextSubmissionId: 1,
       rate: new Map(),
     };
   }
@@ -241,6 +294,113 @@ export async function addPledge(
     const createdAt = new Date().toISOString();
     store.pledges.push({ id, cardId, lang, text, createdAt });
     return { pledge: { id: String(id), cardId, lang, text, createdAt }, storage: 'memory' };
+  }
+}
+
+/* ── 3단계: 사연 제보 ────────────────────────────────────────── */
+
+function memorySubmission(input: NewSubmission): { submission: StoredSubmission; storage: StorageMode } {
+  const store = memory();
+  const id = store.nextSubmissionId++;
+  const createdAt = new Date().toISOString();
+  const row = {
+    id,
+    lang: input.lang,
+    category: input.category,
+    ageGroup: input.ageGroup,
+    story: input.story,
+    takeaway: input.takeaway || null,
+    contact: input.contact || null,
+    status: 'pending',
+    createdAt,
+  };
+  store.submissions.push(row);
+  return {
+    submission: { ...row, id: String(id) },
+    storage: 'memory',
+  };
+}
+
+/**
+ * 사연 제보를 저장한다. 본문은 호출 전에 lib/story.ts 의 parseSubmission 으로
+ * 검증·정리된 값이어야 한다(이 함수는 길이·형태를 다시 보지 않는다).
+ */
+export async function insertSubmission(
+  input: NewSubmission
+): Promise<{ submission: StoredSubmission; storage: StorageMode }> {
+  const sql = getSql();
+  if (!sql || !(await ensureSchema(sql))) {
+    return memorySubmission(input);
+  }
+
+  try {
+    const rows = (await sql`
+      INSERT INTO story_submissions (lang, category, age_group, story, takeaway, contact)
+      VALUES (${input.lang}, ${input.category}, ${input.ageGroup}, ${input.story},
+              ${input.takeaway || null}, ${input.contact || null})
+      RETURNING id, lang, category, age_group, story, takeaway, contact, status, created_at
+    `) as {
+      id: string | number;
+      lang: string;
+      category: string;
+      age_group: string;
+      story: string;
+      takeaway: string | null;
+      contact: string | null;
+      status: string;
+      created_at: unknown;
+    }[];
+
+    const row = rows[0];
+    if (!row) throw new Error('INSERT returned no row');
+
+    return {
+      submission: {
+        id: String(row.id),
+        lang: row.lang,
+        category: row.category,
+        ageGroup: row.age_group,
+        story: row.story,
+        takeaway: row.takeaway,
+        contact: row.contact,
+        status: row.status,
+        createdAt: iso(row.created_at),
+      },
+      storage: 'postgres',
+    };
+  } catch (error) {
+    console.warn('[lessregret] 사연 제보 저장 실패 — 인메모리 저장소로 기록합니다.', error);
+    return memorySubmission(input);
+  }
+}
+
+/**
+ * 쌓인 제보 수 (상태별). 운영 화면은 아직 없고, 검수·점검용 조회에 쓴다.
+ */
+export async function countSubmissions(status?: string): Promise<{ count: number; storage: StorageMode }> {
+  const sql = getSql();
+  if (!sql || !(await ensureSchema(sql))) {
+    const store = memory();
+    const count = status
+      ? store.submissions.filter((s) => s.status === status).length
+      : store.submissions.length;
+    return { count, storage: 'memory' };
+  }
+
+  try {
+    const rows = status
+      ? ((await sql`
+          SELECT COUNT(*)::int AS count FROM story_submissions WHERE status = ${status}
+        `) as { count: number }[])
+      : ((await sql`SELECT COUNT(*)::int AS count FROM story_submissions`) as { count: number }[]);
+    return { count: Number(rows[0]?.count ?? 0), storage: 'postgres' };
+  } catch (error) {
+    console.warn('[lessregret] 사연 제보 수 조회 실패 — 인메모리 저장소로 응답합니다.', error);
+    const store = memory();
+    const count = status
+      ? store.submissions.filter((s) => s.status === status).length
+      : store.submissions.length;
+    return { count, storage: 'memory' };
   }
 }
 

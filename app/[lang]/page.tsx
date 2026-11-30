@@ -1,4 +1,5 @@
 import CardDeck from '@/components/CardDeck';
+import StoryInvite from '@/components/StoryInvite';
 import { cards, toDeckCards } from '@/lib/cards';
 
 export default function HomePage({ params }: { params: { lang: string } }) {
@@ -26,6 +27,9 @@ export default function HomePage({ params }: { params: { lang: string } }) {
       </section>
 
       <CardDeck cards={toDeckCards(cards)} lang={params.lang} />
+
+      {/* 3단계 — 사연 제보함 진입. 덱을 다 본 자리에서 조용히 한 번만 권한다. */}
+      <StoryInvite lang={params.lang} />
     </div>
   );
 }

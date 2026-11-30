@@ -24,9 +24,11 @@ app/
   [lang]/layout.tsx          루트 레이아웃 — <html lang> 서버 렌더링 · 헤더·푸터·메타데이터
   [lang]/page.tsx            카드 덱 (히어로 + CardDeck)
   [lang]/card/[id]/page.tsx  카드 상세 (스토리·인용·출처·이전/다음 + 공감·한 줄 다짐)
+  [lang]/submit/page.tsx     사연 제보함 (3단계) — 주제·연령대·사연·한 마디·연락처·동의
   api/cards/[id]/interactions/route.ts  GET 공감 수 + 최근 다짐(언어별 20개)
   api/cards/[id]/empathy/route.ts       POST 공감 +1
   api/cards/[id]/pledges/route.ts       POST 한 줄 다짐 등록
+  api/submissions/route.ts               POST 사연 제보 접수
   [lang]/opengraph-image.tsx          홈 공유 이미지 (1200×630)
   [lang]/card/[id]/opengraph-image.tsx 카드 공유 이미지 (사진이 있는 카드는 사진 포함)
   [lang]/not-found.tsx       404
@@ -36,12 +38,15 @@ app/
 components/
   CardDeck.tsx               6대 카테고리 탭 · 1탭 연령 필터 · 2단계 카드(앞면 고정비율/뒷면 자연높이) · 카톡·링크 공유 · PC 덱/그리드 보기
   CardInteractions.tsx       카드 하단 '나도 공감해요' + '오늘 나의 한 줄 다짐' · 덱 뒷면의 얇은 공감 줄(EmpathyStrip)
+  StoryForm.tsx              사연 제보 폼(클라이언트) — 칩·글자 수·동의·감사 화면
+  StoryInvite.tsx            홈 덱 아래에서 사연 제보함으로 가는 배너
   SiteHeader.tsx             Less Regret 로고(0.18em 간격) + 언어 전환
 lib/
   categories.ts              6대 카테고리 정의 (slug·한/영·톤)
   ages.ts                    1탭 연령 필터 정의 (targetAge 다섯 값 ↔ 칩 매핑)
   cards.ts                   카드 타입·조회 헬퍼·데이터 검증
   interactions.ts            공감·다짐의 공용 규칙(글자 수·정리·검증·상대 시간)
+  story.ts                   사연 제보의 공용 규칙(카테고리·연령대 허용값·길이·정리·검증)
   db.ts                      Neon Postgres 연결 + 인메모리 fallback 저장소
   og.ts                      OG 이미지용 폰트 로더·색·헬퍼
 assets/og-fonts/             OG 이미지용 Noto Serif KR 서브셋 (400·600)
@@ -50,7 +55,7 @@ data/
 scripts/
   check-cards.mjs            빌드 전 데이터 검증 (npm run check:cards)
 sql/
-  schema.sql                 card_empathies · card_pledges 테이블과 인덱스
+  schema.sql                 card_empathies · card_pledges · story_submissions 테이블과 인덱스
 public/images/               챕터별 점묘 배경(bg-career·family·health·self, 부부) + 육필 편지 원본
 ```
 
@@ -74,6 +79,7 @@ public/images/               챕터별 점묘 배경(bg-career·family·health·
   - `filter_age` (`age`, `lang`) — 연령 필터 칩(`2030`·`3040`·`4050`·`5060`·`all`)
   - `empathy_click` (`card_id`, `lang`) — '나도 공감해요' 클릭
   - `pledge_submit` (`card_id`, `lang`) — 한 줄 다짐 등록 성공
+  - `story_submit` (`category`, `age_group`, `lang`, `has_takeaway`) — 사연 제보 접수 성공(본문·연락처는 보내지 않는다)
   - `switch_language` (`to_lang`) — 헤더 KO/EN 전환(실제로 바뀔 때만)
 - 새 이벤트를 늘리면 `lib/analytics.ts` 의 `AnalyticsEventMap` 에 모양을 먼저 추가한다(타입이 파라미터를 검사한다).
 
@@ -87,6 +93,16 @@ public/images/               챕터별 점묘 배경(bg-career·family·health·
   - `POST /api/cards/[id]/pledges` → `{ lang, text }`. 앞뒤 공백·줄바꿈 정리 후 2~80자, 링크·이메일 차단, IP당 20초/1개·10분/5개 레이트리밋
 - 저장소: `DATABASE_URL`(또는 `POSTGRES_URL`)이 있으면 Neon Postgres(`@neondatabase/serverless`)를 쓰고 `sql/schema.sql` 의 테이블을 첫 요청에서 `IF NOT EXISTS` 로 확인한다. 환경변수가 없거나 DB 가 응답하지 않으면 **인메모리 저장소로 자동 fallback** 해 500 없이 화면이 그대로 동작한다(서버 재시작 시 초기화). 응답의 `storage` 가 `postgres`/`memory` 중 무엇인지 알려준다.
 - 활성화하려면 Vercel(또는 `.env.local`)에 `DATABASE_URL` 을 넣고 `sql/schema.sql` 을 한 번 실행하면 된다.
+
+## 사연 제보함 (3단계)
+
+- 진입: 홈(`/ko`, `/en`)의 카드 덱 아래, 푸터 위에 조용한 카드형 배너(`StoryInvite`)를 둔다 — `당신의 후회 사연도 들려주세요` / `Share a regret you learned from` → `/[lang]/submit`.
+- 제보 페이지(`/[lang]/submit`): 주제 6개 중 택1 칩, 당시 연령대 5개 중 택1 칩, 사연 본문(15~500자·글자 수 표시), `그때로 돌아간다면 / 해주고 싶은 한 마디`(선택·120자), `연락처 또는 닉네임`(선택·100자·비공개), 익명 가공·카드 소개 동의(필수). 접수되면 감사 화면에서 `홈으로 돌아가기` / `다른 사연 하나 더 남기기`를 준다.
+- API: `POST /api/submissions` — `{ lang, category, ageGroup, story, takeaway, contact, consent }`
+  - `category` 는 6대 카테고리 키(`love`·`work`·`money`·`family`·`body`·`self`), `ageGroup` 은 `20·30대`·`30·40대`·`40·50대`·`50·60대 이상`·`전 연령` 중 하나. 그 밖의 값은 400(`invalid_category`·`invalid_age`).
+  - 본문은 `<>` 와 제어문자를 지우고 문단 줄바꿈만 남긴 뒤 15~500자(코드포인트 기준)로 검사한다. 본문·한 마디의 링크·이메일 주소는 400(`story_link`·`takeaway_link`)으로 막고, 연락처는 이메일·전화번호를 정상 입력으로 받되 `http(s)://`·`www.` 만 막는다.
+  - IP당 10분에 3건 레이트리밋(`story_submit` 이벤트와 별개로 서버에서 강제). 성공 응답은 `{ ok, id, status, storage }`.
+- 저장소는 2단계와 같다 — `DATABASE_URL` 이 있으면 Neon Postgres(`story_submissions`), 없으면 인메모리 fallback. `status` 는 접수 시 `pending` 이고 검수 후 `featured`/`archived` 로 바꾼다. 연락처는 사이트 어디에도 렌더하지 않는다(채택 안내용).
 
 ## OG 이미지 · 파비콘
 
