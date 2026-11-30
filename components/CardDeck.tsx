@@ -545,7 +545,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
             type="button"
             onClick={() => selectAge(AGE_ALL)}
             aria-pressed={selectedAge === AGE_ALL}
-            className={`shrink-0 px-2 py-1 rounded-full border text-[11px] transition-colors ${
+            className={`shrink-0 px-1.5 py-1 rounded-full border text-[11px] transition-colors ${
               selectedAge === AGE_ALL
                 ? 'border-ink bg-ink text-paper font-medium'
                 : 'border-borderSoft bg-transparent text-inkMuted hover:text-ink hover:border-ink/30'
@@ -559,7 +559,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
               type="button"
               onClick={() => selectAge(segment.key)}
               aria-pressed={selectedAge === segment.key}
-              className={`shrink-0 px-2 py-1 rounded-full border text-[11px] transition-colors ${
+              className={`shrink-0 px-1.5 py-1 rounded-full border text-[11px] transition-colors ${
                 selectedAge === segment.key
                   ? 'border-ink bg-ink text-paper font-medium'
                   : 'border-borderSoft bg-transparent text-inkMuted hover:text-ink hover:border-ink/30'
