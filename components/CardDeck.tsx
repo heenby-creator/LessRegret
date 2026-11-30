@@ -14,6 +14,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
+import { EmpathyStrip } from '@/components/CardInteractions';
 import { AGE_ALL, AGE_SEGMENTS, ageFilterLabel, matchesAge } from '@/lib/ages';
 import { CATEGORIES, CATEGORY_BY_SLUG, SITE_URL, type Category } from '@/lib/categories';
 import {
@@ -839,6 +840,11 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                         </span>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="shrink-0">
+                    {/* 덱 뒷면에서는 얇은 공감 줄만 — 다짐 입력은 상세 페이지가 맡아 뒷면이 길어지지 않게 한다. */}
+                    <EmpathyStrip cardId={card.id} lang={lang} />
                   </div>
 
                   <div className="shrink-0 px-4 sm:px-5 pt-2.5 pb-3 border-t border-borderSoft/70 bg-paper">

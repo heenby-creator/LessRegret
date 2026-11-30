@@ -20,6 +20,10 @@ export interface AnalyticsEventMap {
   filter_category: { category: string; lang: string };
   /** 연령 필터 칩 (전체 포함). age 는 '2030'·'3040'·'4050'·'5060'·'all' */
   filter_age: { age: string; lang: string };
+  /** 카드 상세·덱 뒷면의 '나도 공감해요' */
+  empathy_click: { card_id: string; lang: string };
+  /** '오늘 나의 한 줄 다짐' 등록 성공 */
+  pledge_submit: { card_id: string; lang: string };
   /** 한/영 언어 전환 */
   switch_language: { to_lang: string };
 }

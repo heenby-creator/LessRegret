@@ -19,6 +19,7 @@ import {
 } from '@/lib/cards';
 import { CATEGORIES, LOCALES, SITE_URL } from '@/lib/categories';
 import { targetAgeLabel } from '@/lib/ages';
+import CardInteractions from '@/components/CardInteractions';
 
 export function generateStaticParams() {
   const params: { lang: string; id: string }[] = [];
@@ -148,6 +149,9 @@ export default function CardDetailPage({
           </span>
         ))}
       </div>
+
+      {/* 공감·한 줄 다짐 — 카드 페이지는 빌드 때 정적으로 만들고, 이 영역만 마운트 후 API 를 부른다. */}
+      <CardInteractions cardId={card.id} lang={isKo ? 'ko' : 'en'} />
 
       <section className="mt-8 pt-5 border-t border-borderSoft">
         <p className="text-[10px] tracking-[0.16em] text-inkFaint font-semibold">

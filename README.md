@@ -23,7 +23,10 @@ npm start
 app/
   [lang]/layout.tsx          루트 레이아웃 — <html lang> 서버 렌더링 · 헤더·푸터·메타데이터
   [lang]/page.tsx            카드 덱 (히어로 + CardDeck)
-  [lang]/card/[id]/page.tsx  카드 상세 (스토리·인용·출처·이전/다음)
+  [lang]/card/[id]/page.tsx  카드 상세 (스토리·인용·출처·이전/다음 + 공감·한 줄 다짐)
+  api/cards/[id]/interactions/route.ts  GET 공감 수 + 최근 다짐(언어별 20개)
+  api/cards/[id]/empathy/route.ts       POST 공감 +1
+  api/cards/[id]/pledges/route.ts       POST 한 줄 다짐 등록
   [lang]/opengraph-image.tsx          홈 공유 이미지 (1200×630)
   [lang]/card/[id]/opengraph-image.tsx 카드 공유 이미지 (사진이 있는 카드는 사진 포함)
   [lang]/not-found.tsx       404
@@ -32,17 +35,22 @@ app/
   robots.ts
 components/
   CardDeck.tsx               6대 카테고리 탭 · 1탭 연령 필터 · 2단계 카드(앞면 고정비율/뒷면 자연높이) · 카톡·링크 공유 · PC 덱/그리드 보기
+  CardInteractions.tsx       카드 하단 '나도 공감해요' + '오늘 나의 한 줄 다짐' · 덱 뒷면의 얇은 공감 줄(EmpathyStrip)
   SiteHeader.tsx             Less Regret 로고(0.18em 간격) + 언어 전환
 lib/
   categories.ts              6대 카테고리 정의 (slug·한/영·톤)
   ages.ts                    1탭 연령 필터 정의 (targetAge 다섯 값 ↔ 칩 매핑)
   cards.ts                   카드 타입·조회 헬퍼·데이터 검증
+  interactions.ts            공감·다짐의 공용 규칙(글자 수·정리·검증·상대 시간)
+  db.ts                      Neon Postgres 연결 + 인메모리 fallback 저장소
   og.ts                      OG 이미지용 폰트 로더·색·헬퍼
 assets/og-fonts/             OG 이미지용 Noto Serif KR 서브셋 (400·600)
 data/
   cards.json                 100장 카드 원본 (id "01"~"100" — 카드 수는 이 파일이 기준)
 scripts/
   check-cards.mjs            빌드 전 데이터 검증 (npm run check:cards)
+sql/
+  schema.sql                 card_empathies · card_pledges 테이블과 인덱스
 public/images/               챕터별 점묘 배경(bg-career·family·health·self, 부부) + 육필 편지 원본
 ```
 
@@ -64,8 +72,21 @@ public/images/               챕터별 점묘 배경(bg-career·family·health·
   - `share_kakao` · `share_link` (`card_id`, `lang`) — 카톡 공유 / 링크 공유
   - `filter_category` (`category`, `lang`) — 카테고리 필터(전체 포함)
   - `filter_age` (`age`, `lang`) — 연령 필터 칩(`2030`·`3040`·`4050`·`5060`·`all`)
+  - `empathy_click` (`card_id`, `lang`) — '나도 공감해요' 클릭
+  - `pledge_submit` (`card_id`, `lang`) — 한 줄 다짐 등록 성공
   - `switch_language` (`to_lang`) — 헤더 KO/EN 전환(실제로 바뀔 때만)
 - 새 이벤트를 늘리면 `lib/analytics.ts` 의 `AnalyticsEventMap` 에 모양을 먼저 추가한다(타입이 파라미터를 검사한다).
+
+## 공감 · 한 줄 다짐 (2단계 인터랙션)
+
+- 카드 상세(`/[lang]/card/[id]`)의 '오늘의 실천' 아래에 **나도 공감해요**(`I relate to this`)와 **오늘 나의 한 줄 다짐**(`Today's one-line pledge`)이 들어간다. 덱 뒷면에는 얇은 공감 줄(`EmpathyStrip`)만 두고, 다짐 입력은 상세 페이지(`#pledge`)가 맡는다.
+- 카드 페이지는 지금처럼 빌드 때 정적으로 만들어진다(SSG). `CardInteractions` 는 클라이언트 컴포넌트로, 마운트 후 `/api/cards/[id]/interactions` 를 불러 수와 다짐을 채운다.
+- API
+  - `GET /api/cards/[id]/interactions?lang=ko|en` → `{ empathyCount, pledges: [{ id, text, lang, createdAt }], storage }` (해당 언어의 최신 20개)
+  - `POST /api/cards/[id]/empathy` → 공감 +1 (같은 IP·같은 카드는 12시간에 한 번만 증가, 브라우저는 `localStorage` 로 버튼 상태를 기억)
+  - `POST /api/cards/[id]/pledges` → `{ lang, text }`. 앞뒤 공백·줄바꿈 정리 후 2~80자, 링크·이메일 차단, IP당 20초/1개·10분/5개 레이트리밋
+- 저장소: `DATABASE_URL`(또는 `POSTGRES_URL`)이 있으면 Neon Postgres(`@neondatabase/serverless`)를 쓰고 `sql/schema.sql` 의 테이블을 첫 요청에서 `IF NOT EXISTS` 로 확인한다. 환경변수가 없거나 DB 가 응답하지 않으면 **인메모리 저장소로 자동 fallback** 해 500 없이 화면이 그대로 동작한다(서버 재시작 시 초기화). 응답의 `storage` 가 `postgres`/`memory` 중 무엇인지 알려준다.
+- 활성화하려면 Vercel(또는 `.env.local`)에 `DATABASE_URL` 을 넣고 `sql/schema.sql` 을 한 번 실행하면 된다.
 
 ## OG 이미지 · 파비콘
 
