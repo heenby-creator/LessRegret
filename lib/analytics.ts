@@ -24,7 +24,7 @@ export interface AnalyticsEventMap {
   empathy_click: { card_id: string; lang: string };
   /** '오늘 나의 한 줄 다짐' 등록 성공 */
   pledge_submit: { card_id: string; lang: string };
-  /** 3단계 사연 제보함 — 제보 접수 성공 (본문·연락처는 보내지 않는다) */
+  /** 3단계 사연 제보함 — 제보 접수 성공 (본문·이메일 주소는 보내지 않는다) */
   story_submit: {
     category: string;
     age_group: string;

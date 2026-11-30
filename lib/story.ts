@@ -13,8 +13,11 @@ export const STORY_MAX_LENGTH = 500;
 /** '그때로 돌아간다면 / 해주고 싶은 한 마디' — 선택 */
 export const STORY_TAKEAWAY_MAX_LENGTH = 120;
 
-/** '연락처 또는 닉네임' — 선택. 공개되지 않고 채택 안내에만 쓴다. */
-export const STORY_CONTACT_MAX_LENGTH = 100;
+/** '이메일 주소' — 선택. 공개되지 않고 채택 안내에만 쓴다. */
+export const STORY_EMAIL_MAX_LENGTH = 100;
+
+/** 표준 이메일 형식 — 값이 있을 때만 본다(빈 값은 선택이므로 통과시킨다). */
+export const STORY_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** 같은 IP 의 제보 도배를 막는 최소 장치 (10분에 3건) */
 export const STORY_RATE_LIMIT = 3;
@@ -56,8 +59,7 @@ export type SubmissionErrorCode =
   | 'story_link'
   | 'takeaway_too_long'
   | 'takeaway_link'
-  | 'contact_too_long'
-  | 'contact_link'
+  | 'invalid_email'
   | 'consent_required';
 
 export type SubmissionField = 'category' | 'ageGroup' | 'story' | 'takeaway' | 'contact' | 'consent';
@@ -76,14 +78,49 @@ export type ParsedSubmission =
   | { ok: false; code: SubmissionErrorCode; field: SubmissionField };
 
 /**
+ * API 가 400 으로 돌려줄 때 같이 보내는 안내 메시지 — 요청의 lang 에 맞춰 고른다.
+ * 화면(StoryForm)은 같은 문구를 COPY.errors 에서 쓰고, API 직접 호출자는 이 값을 쓴다.
+ */
+export const SUBMISSION_ERROR_MESSAGES: Record<SubmissionErrorCode, { ko: string; en: string }> = {
+  invalid_category: { ko: '주제를 하나 골라 주세요.', en: 'Please choose a chapter.' },
+  invalid_age: { ko: '당시 연령대를 골라 주세요.', en: 'Please choose your age back then.' },
+  story_empty: { ko: '사연을 적어 주세요.', en: 'Please write your story.' },
+  story_too_short: {
+    ko: `${STORY_MIN_LENGTH}자 이상 적어 주세요.`,
+    en: `Please write at least ${STORY_MIN_LENGTH} characters.`,
+  },
+  story_too_long: {
+    ko: `${STORY_MAX_LENGTH}자까지 적을 수 있어요.`,
+    en: `Please keep it under ${STORY_MAX_LENGTH} characters.`,
+  },
+  story_link: {
+    ko: '링크나 이메일 주소는 본문에 남길 수 없어요.',
+    en: 'Links and email addresses cannot be included in the story.',
+  },
+  takeaway_too_long: {
+    ko: `한 마디는 ${STORY_TAKEAWAY_MAX_LENGTH}자까지 적을 수 있어요.`,
+    en: `Please keep that line under ${STORY_TAKEAWAY_MAX_LENGTH} characters.`,
+  },
+  takeaway_link: {
+    ko: '한 마디에는 링크를 남길 수 없어요.',
+    en: 'Links cannot be included in that line.',
+  },
+  invalid_email: {
+    ko: '이메일 주소 형식을 확인해 주세요. 예: name@example.com',
+    en: 'Please check the email address. e.g. name@example.com',
+  },
+  consent_required: {
+    ko: '익명 가공 및 카드 소개에 동의해 주세요.',
+    en: 'Please agree before sending.',
+  },
+};
+
+/**
  * 링크·이메일 스팸 판별. 한 줄 다짐(lib/interactions.ts)과 같은 취지의 패턴이다.
- * 제보 본문·한 마디에는 쓰고, '연락처'에는 쓰지 않는다 — 연락처는 이메일이 정상 입력이다.
+ * 제보 본문·한 마디에만 쓴다 — '이메일 주소' 칸은 이메일이 정상 입력이라 따로 본다.
  */
 const URL_LIKE =
   /(https?:\/\/|www\.|\.(com|net|org|kr|io|ly|me|xyz|ru|cn|link|shop)\b|@[a-z0-9-]+\.[a-z]{2,})/i;
-
-/** 연락처에도 허용하지 않는 것 — 실제 주소로 이어지는 스킴만 막는다. */
-const SCHEME_LIKE = /(https?:\/\/|www\.)/i;
 
 /**
  * 본문 정리.
@@ -107,7 +144,7 @@ export function normalizeStoryText(raw: unknown): string {
     .trim();
 }
 
-/** 한 줄 입력(한 마디·연락처) 정리 — 줄바꿈과 연속 공백을 하나로. */
+/** 한 줄 입력(한 마디·이메일 주소) 정리 — 줄바꿈과 연속 공백을 하나로. */
 export function normalizeStoryLine(raw: unknown): string {
   if (typeof raw !== 'string') return '';
   return raw
@@ -125,6 +162,10 @@ export function storyLength(text: string): number {
 
 export function isStoryCategory(value: unknown): value is CategorySlug {
   return typeof value === 'string' && (STORY_CATEGORY_SLUGS as string[]).includes(value);
+}
+
+export function isStoryEmail(value: string): boolean {
+  return STORY_EMAIL_PATTERN.test(value);
 }
 
 export function isStoryAgeGroup(value: unknown): value is string {
@@ -160,12 +201,10 @@ export function parseSubmission(body: unknown): ParsedSubmission {
     return { ok: false, code: 'takeaway_link', field: 'takeaway' };
   }
 
+  // 이메일 주소 — 선택. 값이 있을 때만 길이와 형식을 본다.
   const contact = normalizeStoryLine(raw.contact);
-  if (storyLength(contact) > STORY_CONTACT_MAX_LENGTH) {
-    return { ok: false, code: 'contact_too_long', field: 'contact' };
-  }
-  if (contact && SCHEME_LIKE.test(contact)) {
-    return { ok: false, code: 'contact_link', field: 'contact' };
+  if (contact && (storyLength(contact) > STORY_EMAIL_MAX_LENGTH || !STORY_EMAIL_PATTERN.test(contact))) {
+    return { ok: false, code: 'invalid_email', field: 'contact' };
   }
 
   const consent = raw.consent === true || raw.consent === 'true' || raw.consent === 'on';

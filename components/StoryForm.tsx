@@ -10,7 +10,7 @@ import {
   normalizeStoryText,
   parseSubmission,
   STORY_AGE_GROUPS,
-  STORY_CONTACT_MAX_LENGTH,
+  STORY_EMAIL_MAX_LENGTH,
   STORY_MAX_LENGTH,
   STORY_MIN_LENGTH,
   STORY_TAKEAWAY_MAX_LENGTH,
@@ -33,12 +33,12 @@ const COPY = {
     takeawayLabel: '그때로 돌아간다면, 해주고 싶은 한 마디',
     takeawayOptional: '선택',
     takeawayPlaceholder: '예: 두렵더라도 먼저 물어볼걸.',
-    contactLabel: '연락처 또는 닉네임',
+    contactLabel: '이메일 주소',
     contactOptional: '선택 · 공개되지 않으며 채택 안내용으로만 쓰입니다',
-    contactPlaceholder: '예: @닉네임, 이메일 주소, 전화번호',
+    contactPlaceholder: 'name@example.com',
     consent:
       '사연이 익명으로 가공되어 카드로 소개되는 것에 동의합니다',
-    consentNote: '이름·연락처는 카드에 쓰이지 않아요.',
+    consentNote: '이름·이메일은 카드에 쓰이지 않아요.',
     consentRequired: '필수',
     submit: '사연 보내기',
     submitting: '보내는 중…',
@@ -55,8 +55,7 @@ const COPY = {
       story_link: '링크나 이메일 주소는 본문에 남길 수 없어요.',
       takeaway_too_long: `한 마디는 ${STORY_TAKEAWAY_MAX_LENGTH}자까지 적을 수 있어요.`,
       takeaway_link: '한 마디에는 링크를 남길 수 없어요.',
-      contact_too_long: `연락처는 ${STORY_CONTACT_MAX_LENGTH}자까지 적을 수 있어요.`,
-      contact_link: '연락처에는 링크 주소를 남길 수 없어요.',
+      invalid_email: '이메일 주소 형식을 확인해 주세요. 예: name@example.com',
       consent_required: '익명 가공 및 카드 소개에 동의해 주세요.',
       rate_limited: '잠시 뒤에 다시 보내 주세요. 이미 몇 편을 보내셨어요.',
       network: '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.',
@@ -66,7 +65,7 @@ const COPY = {
     doneBody:
       '한 사람의 후회가 다른 누군가의 하루를 조금 가볍게 만들 수 있어요. 남겨 주셔서 고맙습니다.',
     doneNote:
-      '채택되면 남겨 주신 연락처로만 먼저 알려 드릴게요. 연락처를 남기지 않으셨어도 괜찮아요.',
+      '채택되면 남겨 주신 이메일로 먼저 알려 드릴게요. 이메일 주소를 남기지 않으셨어도 괜찮아요.',
     doneHome: '홈으로 돌아가기',
     doneAgain: '다른 사연 하나 더 남기기',
   },
@@ -83,11 +82,12 @@ const COPY = {
     takeawayLabel: 'If you could go back, the one thing you would say',
     takeawayOptional: 'Optional',
     takeawayPlaceholder: 'e.g. I wish I had asked first, even though I was afraid.',
-    contactLabel: 'Contact or nickname',
-    contactOptional: 'Optional · never published, used only to tell you if it is chosen',
-    contactPlaceholder: 'e.g. @nickname, email address, phone number',
+    contactLabel: 'Email address',
+    contactOptional:
+      'Optional · Never published, used only to let you know if your story is chosen',
+    contactPlaceholder: 'name@example.com',
     consent: 'I agree that my story may be edited into an anonymous card',
-    consentNote: 'Your name and contact never appear on a card.',
+    consentNote: 'Your name and email never appear on a card.',
     consentRequired: 'Required',
     submit: 'Send my story',
     submitting: 'Sending…',
@@ -105,8 +105,7 @@ const COPY = {
       story_link: 'Links and email addresses cannot be included in the story.',
       takeaway_too_long: `Please keep that line under ${STORY_TAKEAWAY_MAX_LENGTH} characters.`,
       takeaway_link: 'Links cannot be included in that line.',
-      contact_too_long: `Please keep your contact under ${STORY_CONTACT_MAX_LENGTH} characters.`,
-      contact_link: 'Links cannot be included in your contact.',
+      invalid_email: 'Please check the email address. e.g. name@example.com',
       consent_required: 'Please agree before sending.',
       rate_limited: 'Please try again in a few minutes — a few stories were already sent.',
       network: 'We could not send it. Please try again shortly.',
@@ -115,8 +114,7 @@ const COPY = {
     doneHeading: 'Thank you — your story is with us',
     doneBody:
       'One person’s regret can make someone else’s day a little lighter. Thank you for trusting us with yours.',
-    doneNote:
-      'If we feature it, we will only reach out through the contact you left. If you did not leave one, that is fine too.',
+    doneNote: 'If chosen, we’ll email you first at the address you left. Not leaving one is fine too.',
     doneHome: 'Back to the cards',
     doneAgain: 'Share another story',
   },
@@ -445,7 +443,7 @@ export default function StoryForm({ lang }: { lang: string }) {
         {errors.takeaway && <FieldError>{errors.takeaway}</FieldError>}
       </div>
 
-      {/* ── 연락처 또는 닉네임 ── */}
+      {/* ── 이메일 주소 (선택) ── */}
       <div className="mt-6">
         <div className="flex flex-col gap-0.5">
           <label htmlFor="contact" className="font-serif text-[13.5px] text-ink">
@@ -456,15 +454,15 @@ export default function StoryForm({ lang }: { lang: string }) {
         <input
           id="contact"
           ref={contactRef}
-          type="text"
-          inputMode="text"
-          autoComplete="off"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
           value={contact}
           onChange={(event) => {
             setContact(event.target.value);
             clearError('contact');
           }}
-          maxLength={STORY_CONTACT_MAX_LENGTH}
+          maxLength={STORY_EMAIL_MAX_LENGTH}
           placeholder={copy.contactPlaceholder}
           aria-invalid={Boolean(errors.contact)}
           className="mt-2 w-full rounded-xl border border-borderSoft bg-paper px-3.5 py-2.5 text-[13px] text-ink placeholder:text-inkFaint/80 focus:border-accentGold/70 focus:outline-none focus:ring-2 focus:ring-accentGold/15"

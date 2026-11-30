@@ -24,7 +24,7 @@ app/
   [lang]/layout.tsx          루트 레이아웃 — <html lang> 서버 렌더링 · 헤더·푸터·메타데이터
   [lang]/page.tsx            카드 덱 (히어로 + CardDeck)
   [lang]/card/[id]/page.tsx  카드 상세 (스토리·인용·출처·이전/다음 + 공감·한 줄 다짐)
-  [lang]/submit/page.tsx     사연 제보함 (3단계) — 주제·연령대·사연·한 마디·연락처·동의
+  [lang]/submit/page.tsx     사연 제보함 (3단계) — 주제·연령대·사연·한 마디·이메일 주소·동의
   api/cards/[id]/interactions/route.ts  GET 공감 수 + 최근 다짐(언어별 20개)
   api/cards/[id]/empathy/route.ts       POST 공감 +1
   api/cards/[id]/pledges/route.ts       POST 한 줄 다짐 등록
@@ -79,7 +79,7 @@ public/images/               챕터별 점묘 배경(bg-career·family·health·
   - `filter_age` (`age`, `lang`) — 연령 필터 칩(`2030`·`3040`·`4050`·`5060`·`all`)
   - `empathy_click` (`card_id`, `lang`) — '나도 공감해요' 클릭
   - `pledge_submit` (`card_id`, `lang`) — 한 줄 다짐 등록 성공
-  - `story_submit` (`category`, `age_group`, `lang`, `has_takeaway`) — 사연 제보 접수 성공(본문·연락처는 보내지 않는다)
+  - `story_submit` (`category`, `age_group`, `lang`, `has_takeaway`) — 사연 제보 접수 성공(본문·이메일 주소는 보내지 않는다)
   - `switch_language` (`to_lang`) — 헤더 KO/EN 전환(실제로 바뀔 때만)
 - 새 이벤트를 늘리면 `lib/analytics.ts` 의 `AnalyticsEventMap` 에 모양을 먼저 추가한다(타입이 파라미터를 검사한다).
 
@@ -97,12 +97,12 @@ public/images/               챕터별 점묘 배경(bg-career·family·health·
 ## 사연 제보함 (3단계)
 
 - 진입: 홈(`/ko`, `/en`)의 카드 덱 아래, 푸터 위에 조용한 카드형 배너(`StoryInvite`)를 둔다 — `당신의 후회 사연도 들려주세요` / `Share a regret you learned from` → `/[lang]/submit`.
-- 제보 페이지(`/[lang]/submit`): 주제 6개 중 택1 칩, 당시 연령대 5개 중 택1 칩, 사연 본문(15~500자·글자 수 표시), `그때로 돌아간다면 / 해주고 싶은 한 마디`(선택·120자), `연락처 또는 닉네임`(선택·100자·비공개), 익명 가공·카드 소개 동의(필수). 접수되면 감사 화면에서 `홈으로 돌아가기` / `다른 사연 하나 더 남기기`를 준다.
+- 제보 페이지(`/[lang]/submit`): 주제 6개 중 택1 칩, 당시 연령대 5개 중 택1 칩, 사연 본문(15~500자·글자 수 표시), `그때로 돌아간다면 / 해주고 싶은 한 마디`(선택·120자), `이메일 주소`(선택·100자·비공개, 형식 검증), 익명 가공·카드 소개 동의(필수). 접수되면 감사 화면에서 `홈으로 돌아가기` / `다른 사연 하나 더 남기기`를 준다.
 - API: `POST /api/submissions` — `{ lang, category, ageGroup, story, takeaway, contact, consent }`
   - `category` 는 6대 카테고리 키(`love`·`work`·`money`·`family`·`body`·`self`), `ageGroup` 은 `20·30대`·`30·40대`·`40·50대`·`50·60대 이상`·`전 연령` 중 하나. 그 밖의 값은 400(`invalid_category`·`invalid_age`).
-  - 본문은 `<>` 와 제어문자를 지우고 문단 줄바꿈만 남긴 뒤 15~500자(코드포인트 기준)로 검사한다. 본문·한 마디의 링크·이메일 주소는 400(`story_link`·`takeaway_link`)으로 막고, 연락처는 이메일·전화번호를 정상 입력으로 받되 `http(s)://`·`www.` 만 막는다.
+  - 본문은 `<>` 와 제어문자를 지우고 문단 줄바꿈만 남긴 뒤 15~500자(코드포인트 기준)로 검사한다. 본문·한 마디의 링크·이메일 주소는 400(`story_link`·`takeaway_link`)으로 막고, 이메일 주소(`contact`) 칸은 선택이라 빈 값을 허용하고, 값이 있으면 100자 이하·표준 형식(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)만 받는다. 어긋나면 400(`invalid_email`, 한국어/영어 `message` 동봉).
   - IP당 10분에 3건 레이트리밋(`story_submit` 이벤트와 별개로 서버에서 강제). 성공 응답은 `{ ok, id, status, storage }`.
-- 저장소는 2단계와 같다 — `DATABASE_URL` 이 있으면 Neon Postgres(`story_submissions`), 없으면 인메모리 fallback. `status` 는 접수 시 `pending` 이고 검수 후 `featured`/`archived` 로 바꾼다. 연락처는 사이트 어디에도 렌더하지 않는다(채택 안내용).
+- 저장소는 2단계와 같다 — `DATABASE_URL` 이 있으면 Neon Postgres(`story_submissions`), 없으면 인메모리 fallback. `status` 는 접수 시 `pending` 이고 검수 후 `featured`/`archived` 로 바꾼다. 이메일 주소(`contact` 컬럼)는 사이트 어디에도 렌더하지 않는다(채택 안내용).
 
 ## OG 이미지 · 파비콘
 

@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { insertSubmission, takeRateLimit } from '@/lib/db';
-import { parseSubmission, STORY_RATE_LIMIT, STORY_RATE_WINDOW_MS } from '@/lib/story';
+import {
+  parseSubmission,
+  STORY_RATE_LIMIT,
+  STORY_RATE_WINDOW_MS,
+  SUBMISSION_ERROR_MESSAGES,
+} from '@/lib/story';
 
 /**
  * 3단계 — 큐레이션 사연 제보 접수.
@@ -33,8 +38,13 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseSubmission(body);
   if (!parsed.ok) {
+    const lang = (body as { lang?: unknown })?.lang === 'en' ? 'en' : 'ko';
     return NextResponse.json(
-      { error: parsed.code, field: parsed.field },
+      {
+        error: parsed.code,
+        field: parsed.field,
+        message: SUBMISSION_ERROR_MESSAGES[parsed.code][lang],
+      },
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
