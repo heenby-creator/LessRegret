@@ -56,7 +56,7 @@ scripts/
   check-cards.mjs            빌드 전 데이터 검증 (npm run check:cards)
 sql/
   schema.sql                 card_empathies · card_pledges · story_submissions 테이블과 인덱스
-public/images/               챕터별 점묘 배경(bg-career·family·health·self, 부부) + 육필 편지 원본
+public/images/               챕터별 점묘 배경(bg-career·money·family·health·self, 부부) + 육필 편지 원본
 ```
 
 ## 카카오톡 공유 · 카드 넘김 방식

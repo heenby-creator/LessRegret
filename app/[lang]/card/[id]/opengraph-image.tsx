@@ -13,8 +13,8 @@ import {
 
 /**
  * 개별 카드 공유 미리보기 이미지.
- * 육필 편지 같은 artifactPhoto 가 있으면 그 사진을, 없으면 카테고리 점묘 일러스트를,
- * 그림이 없는 돈·자산만 카드 번호 패널을 쓴다.
+ * 육필 편지 같은 artifactPhoto 가 있으면 그 사진을, 없으면 카테고리 점묘 일러스트를 채운다.
+ * 일러스트를 불러오지 못한 경우에만 카드 번호 패널로 대체한다.
  */
 export const runtime = 'nodejs';
 
@@ -72,7 +72,7 @@ export default async function Image({ params }: { params: { lang: string; id: st
   const source = isKo ? card.sourceShortKo : card.sourceShortEn;
   const regretType = isKo ? card.regretTypeKo : card.regretTypeEn;
   const photo = card.artifactPhoto ? await imageDataUri(card.artifactPhoto) : null;
-  // 실물 사진이 없으면 카테고리 점묘 일러스트를 오른쪽 패널에 채운다(돈·자산은 그림이 없어 번호 패널).
+  // 실물 사진이 없으면 카테고리 점묘 일러스트를 오른쪽 패널에 채운다(불러오지 못하면 번호 패널).
   const art = photo ? null : await categoryArtDataUri(card.categorySlug, lang);
   const panelImage = photo ?? art;
   // 그림은 아래쪽 인물·사물이 남도록 아래 기준으로 채운다.

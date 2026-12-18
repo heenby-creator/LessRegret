@@ -81,11 +81,12 @@ const TONE_STYLES: Record<
 
 /**
  * 카테고리별 카드 앞면 배경 사진.
- * 사랑·결혼은 한/영 점묘 부부, 나머지 네 챕터는 색을 달리한 점묘 장면을 쓴다.
- * 돈·자산은 사진 없이 숫자 워터마크 모티프를 유지한다.
+ * 사랑·결혼은 한/영 점묘 부부, 나머지 다섯 챕터(일·커리어, 돈·자산, 가족·관계, 몸·건강, 나)는
+ * 색을 달리한 점묘 장면을 쓴다.
  */
 const CATEGORY_PHOTO: Record<string, string> = {
   work: '/images/bg-career.jpg',
+  money: '/images/bg-money.jpg',
   family: '/images/bg-family.jpg',
   body: '/images/bg-health.jpg',
   self: '/images/bg-self.jpg',
@@ -95,6 +96,7 @@ const CATEGORY_PHOTO: Record<string, string> = {
 const CATEGORY_PHOTO_POSITION: Record<string, string> = {
   love: '72% 88%',
   work: '70% 80%',
+  money: '72% 82%',
   family: '68% 84%',
   body: '66% 84%',
   self: '74% 74%',

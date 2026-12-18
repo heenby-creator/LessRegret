@@ -87,11 +87,12 @@ export async function imageDataUri(publicPath: string): Promise<string | null> {
 
 /**
  * 카테고리별 점묘 일러스트 — 카드 앞면이 쓰는 것과 같은 자산.
- * 사랑·결혼은 언어별 부부 그림({lang} 치환), 돈·자산은 사진 없이 숫자 모티프를 유지한다.
+ * 사랑·결혼은 언어별 부부 그림({lang} 치환), 나머지 다섯 카테고리는 점묘 장면을 쓴다.
  */
 const CATEGORY_ART: Record<string, string> = {
   love: '/images/pointillism-couple-{lang}.jpg',
   work: '/images/bg-career.jpg',
+  money: '/images/bg-money.jpg',
   family: '/images/bg-family.jpg',
   body: '/images/bg-health.jpg',
   self: '/images/bg-self.jpg',
