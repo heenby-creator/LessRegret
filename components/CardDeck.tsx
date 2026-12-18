@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { EmpathyStrip } from '@/components/CardInteractions';
+import { StoryBody } from '@/components/StoryBody';
 import { AGE_ALL, AGE_SEGMENTS, ageFilterLabel, matchesAge } from '@/lib/ages';
 import { CATEGORIES, CATEGORY_BY_SLUG, SITE_URL, type Category } from '@/lib/categories';
 import {
@@ -416,7 +417,10 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
       }
 
       const kakaoTitle = clampText((isKo ? card.title : card.titleEn).replace(/\n/g, ' '), 60);
-      const kakaoDescription = clampText(quoteOf(card, lang) || storyOf(card, lang), 80);
+      const kakaoDescription = clampText(
+        (quoteOf(card, lang) || storyOf(card, lang)).replace(/\s*\n+\s*/g, ' '),
+        80,
+      );
       const link = { mobileWebUrl: shareUrl, webUrl: shareUrl };
 
       kakao.Share.sendDefault({
@@ -808,9 +812,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                       </div>
                     )}
 
-                    <p className="font-serif text-[13.5px] sm:text-[14px] leading-[1.85] text-ink/85 whitespace-pre-line">
-                      {storyOf(card, lang)}
-                    </p>
+                    <StoryBody text={storyOf(card, lang)} variant="deck" />
 
                     <blockquote className="mt-4 sm:mt-5 pl-3.5 border-l-2 border-accentGold/70">
                       <p className="font-serif text-[13px] sm:text-[13.5px] leading-[1.75] text-ink/80 italic">

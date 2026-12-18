@@ -20,6 +20,7 @@ import {
 import { CATEGORIES, LOCALES, SITE_URL } from '@/lib/categories';
 import { targetAgeLabel } from '@/lib/ages';
 import CardInteractions from '@/components/CardInteractions';
+import { StoryBody } from '@/components/StoryBody';
 
 export function generateStaticParams() {
   const params: { lang: string; id: string }[] = [];
@@ -38,7 +39,10 @@ export function generateMetadata({
   if (!card) return {};
   const isKo = params.lang === 'ko';
   const title = titleOf(card, isKo ? 'ko' : 'en').replace('\n', ' ');
-  const description = (isKo ? card.storyKo : card.storyEn).slice(0, 150);
+  // 3단락 이야기의 줄바꿈(\n\n)은 메타 설명에서 공백으로 펴서 한 줄로 만든다.
+  const description = (isKo ? card.storyKo : card.storyEn)
+    .replace(/\s*\n+\s*/g, ' ')
+    .slice(0, 150);
 
   return {
     title,
@@ -119,9 +123,7 @@ export default function CardDetailPage({
       </header>
 
       <section className="mt-7">
-        <p className="font-serif text-[15px] leading-[1.95] text-ink/85 whitespace-pre-line">
-          {storyOf(card, isKo ? 'ko' : 'en')}
-        </p>
+        <StoryBody text={storyOf(card, isKo ? 'ko' : 'en')} variant="detail" />
       </section>
 
       <blockquote className="mt-7 border-l-2 border-accentGold pl-4 py-1">
