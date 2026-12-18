@@ -513,28 +513,28 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
           <button
             type="button"
             onClick={() => selectCategory('all')}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-[13px] transition-colors ${
+            className={`shrink-0 px-3.5 py-1.5 rounded-full text-[14px] transition-colors ${
               selectedCat === 'all'
                 ? 'bg-ink text-paper font-medium'
                 : 'bg-paperMuted text-inkMuted hover:text-ink'
             }`}
           >
             {isKo ? '전체' : 'All'}
-            <span className="ml-1 text-[11px] opacity-60">{cards.length}</span>
+            <span className="ml-1 text-[12px] opacity-60">{cards.length}</span>
           </button>
           {CATEGORIES.map((cat) => (
             <button
               key={cat.slug}
               type="button"
               onClick={() => selectCategory(cat.slug)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-[13px] transition-colors ${
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-[14px] transition-colors ${
                 selectedCat === cat.slug
                   ? 'bg-ink text-paper font-medium'
                   : 'bg-paperMuted text-inkMuted hover:text-ink'
               }`}
             >
               {isKo ? cat.ko : cat.shortEn}
-              <span className="ml-1 text-[11px] opacity-60">{counts[cat.slug]}</span>
+              <span className="ml-1 text-[12px] opacity-60">{counts[cat.slug]}</span>
             </button>
           ))}
         </div>
@@ -545,14 +545,14 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
           role="group"
           aria-label={isKo ? '연령대 필터' : 'Age filter'}
         >
-          <span className="shrink-0 pr-1 text-[10px] tracking-[0.18em] text-inkFaint">
+          <span className="shrink-0 pr-1 text-[11.5px] tracking-[0.18em] text-inkFaint">
             {isKo ? '연령' : 'AGE'}
           </span>
           <button
             type="button"
             onClick={() => selectAge(AGE_ALL)}
             aria-pressed={selectedAge === AGE_ALL}
-            className={`shrink-0 px-1.5 py-1 rounded-full border text-[11px] transition-colors ${
+            className={`shrink-0 px-1.5 py-1 rounded-full border text-[12px] transition-colors ${
               selectedAge === AGE_ALL
                 ? 'border-ink bg-ink text-paper font-medium'
                 : 'border-borderSoft bg-transparent text-inkMuted hover:text-ink hover:border-ink/30'
@@ -566,14 +566,14 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
               type="button"
               onClick={() => selectAge(segment.key)}
               aria-pressed={selectedAge === segment.key}
-              className={`shrink-0 px-1.5 py-1 rounded-full border text-[11px] transition-colors ${
+              className={`shrink-0 px-1.5 py-1 rounded-full border text-[12px] transition-colors ${
                 selectedAge === segment.key
                   ? 'border-ink bg-ink text-paper font-medium'
                   : 'border-borderSoft bg-transparent text-inkMuted hover:text-ink hover:border-ink/30'
               }`}
             >
               {isKo ? segment.ko : segment.en}
-              <span className="ml-1 hidden md:inline text-[10px] opacity-55">{ageCounts[segment.key]}</span>
+              <span className="ml-1 hidden md:inline text-[11.5px] opacity-55">{ageCounts[segment.key]}</span>
             </button>
           ))}
         </div>
@@ -585,7 +585,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
           filteredCards.length === 0 ? 'hidden' : 'hidden md:flex'
         } max-w-xl mx-auto w-full items-center justify-between gap-3 mb-4 mt-1`}
       >
-        <p className="text-[10.5px] text-inkFaint">
+        <p className="text-[11.5px] text-inkFaint">
           {viewMode === 'grid'
             ? isKo
               ? '카드를 누르면 그 카드의 이야기가 펼쳐집니다'
@@ -603,7 +603,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
             type="button"
             onClick={() => setViewMode('deck')}
             aria-pressed={viewMode === 'deck'}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] transition-colors ${
               viewMode === 'deck' ? 'bg-ink text-paper font-medium' : 'text-inkMuted hover:text-ink'
             }`}
           >
@@ -614,7 +614,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
             type="button"
             onClick={() => setViewMode('grid')}
             aria-pressed={viewMode === 'grid'}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] transition-colors ${
               viewMode === 'grid' ? 'bg-ink text-paper font-medium' : 'text-inkMuted hover:text-ink'
             }`}
           >
@@ -627,10 +627,10 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
       {/* ── 연령 × 주제 조합에 카드가 없을 때 ── */}
       {filteredCards.length === 0 && (
         <div className="max-w-xl mx-auto w-full py-16 text-center">
-          <p className="font-serif text-[16px] leading-relaxed text-ink">
+          <p className="font-serif text-[17px] leading-relaxed text-ink">
             {isKo ? '이 조합의 카드는 아직 없어요' : 'No cards in this combination yet'}
           </p>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-inkMuted">
+          <p className="mt-2 text-[14px] leading-relaxed text-inkMuted">
             {isKo
               ? '다른 연령대나 주제를 골라 보세요.'
               : 'Try another age group or chapter.'}
@@ -638,7 +638,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink text-paper text-[12px] font-medium hover:bg-ink/90 transition-colors"
+            className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink text-paper text-[13px] font-medium hover:bg-ink/90 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             {isKo ? '전체 카드 보기' : 'Show all cards'}
@@ -719,12 +719,12 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                   <div className="relative z-10 h-full flex flex-col p-6 sm:p-7">
                     <div className="flex items-center justify-between">
                       <span
-                        className="px-3 py-1 rounded-full text-[11px] tracking-wide"
+                        className="px-3 py-1 rounded-full text-[12.5px] tracking-wide"
                         style={{ background: palette.pill, color: palette.text }}
                       >
                         {categoryOf(card, lang)}
                       </span>
-                      <span className="text-[11px] font-mono opacity-45">#{card.id}</span>
+                      <span className="text-[12.5px] font-mono opacity-45">#{card.id}</span>
                     </div>
 
                     <div className="pr-2 mt-12 sm:mt-14">
@@ -736,13 +736,13 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                       <h2 className="font-serif text-[24px] sm:text-[27px] leading-[1.42] font-semibold tracking-[-0.01em] whitespace-pre-line">
                         {titleOf(card, lang)}
                       </h2>
-                      <p className="mt-5 text-[12px] leading-relaxed" style={{ color: palette.muted }}>
+                      <p className="mt-5 text-[13px] leading-relaxed" style={{ color: palette.muted }}>
                         {shortSource(card, lang)}
                       </p>
                     </div>
 
                     <div
-                      className="mt-auto -mx-6 -mb-6 sm:-mx-7 sm:-mb-7 px-6 sm:px-7 py-4 flex items-center justify-end text-[11.5px]"
+                      className="mt-auto -mx-6 -mb-6 sm:-mx-7 sm:-mb-7 px-6 sm:px-7 py-4 flex items-center justify-end text-[13px]"
                       style={{
                         borderTop: `1px solid ${palette.border}`,
                         color: palette.muted,
@@ -768,16 +768,16 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                   aria-hidden={!isFlipped}
                 >
                   <div className="shrink-0 flex items-center justify-between px-6 pt-4 sm:pt-5 pb-3 border-b border-borderSoft/70">
-                    <span className="text-[11px] font-mono tracking-wide text-accentGold font-semibold">
+                    <span className="text-[12.5px] sm:text-[13px] font-mono tracking-wide text-accentGold font-semibold">
                       {isKo ? `이야기 #${card.id}` : `STORY #${card.id}`}
                     </span>
-                    <span className="text-[10.5px] px-2 py-0.5 rounded bg-paperMuted text-inkMuted">
+                    <span className="text-[11.5px] sm:text-[12px] px-2 py-0.5 rounded bg-paperMuted text-inkMuted">
                       {regretTypeOf(card, lang)}
                     </span>
                   </div>
 
                   <div ref={backScrollRef} className="flex-1 px-5 sm:px-6 py-4">
-                    <h3 className="font-serif text-[18px] sm:text-[19px] leading-snug font-semibold text-ink mb-3 whitespace-pre-line">
+                    <h3 className="font-serif text-[20px] sm:text-[22px] leading-snug font-semibold text-ink mb-3 whitespace-pre-line">
                       {titleOf(card, lang)}
                     </h3>
 
@@ -796,18 +796,18 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                             className="w-full object-cover max-h-[260px] object-top group-hover:scale-[1.02] transition-transform duration-300"
                           />
                           <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-[11px] font-medium backdrop-blur-sm">
+                            <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-[12px] font-medium backdrop-blur-sm">
                               {isKo ? '원본 편지 크게 보기 ↗' : 'View Full Image ↗'}
                             </span>
                           </div>
                         </a>
-                        <div className="px-3.5 py-2 flex items-center justify-between text-[11px] text-inkFaint bg-paperMuted/60 border-t border-borderSoft/60">
+                        <div className="px-3.5 py-2 flex items-center justify-between text-[12.5px] text-inkFaint bg-paperMuted/60 border-t border-borderSoft/60">
                           <span className="font-medium text-ink/75">
                             {isKo
                               ? card.artifactPhotoCaptionKo || '육필 편지 원본'
                               : card.artifactPhotoCaptionEn || 'Original letter'}
                           </span>
-                          <span className="text-[10px] text-accentGold font-medium">
+                          <span className="text-[11.5px] text-accentGold font-medium">
                             {isKo ? '터치하여 확대 ↗' : 'Tap to enlarge ↗'}
                           </span>
                         </div>
@@ -817,19 +817,19 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                     <StoryBody text={storyOf(card, lang)} variant="deck" />
 
                     <blockquote className="mt-4 sm:mt-5 pl-3.5 border-l-2 border-accentGold/70">
-                      <p className="font-serif text-[13px] sm:text-[13.5px] leading-[1.75] text-ink/80 italic">
+                      <p className="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.75] text-ink/80 italic">
                         {quoteOf(card, lang)}
                       </p>
-                      <cite className="mt-2 block text-[11px] not-italic text-inkFaint">
+                      <cite className="mt-2 block text-[12px] sm:text-[12.5px] not-italic text-inkFaint">
                         — {quoteAttrOf(card, lang)}
                       </cite>
                     </blockquote>
 
                     <div className="mt-4 sm:mt-5 rounded-xl bg-paperMuted/60 border border-borderSoft px-4 py-3">
-                      <p className="text-[10.5px] tracking-wide text-accentGold font-semibold mb-1">
+                      <p className="text-[11.5px] sm:text-[12px] tracking-wide text-accentGold font-semibold mb-1">
                         {isKo ? '오늘의 실천' : 'TODAY’S PRACTICE'}
                       </p>
-                      <p className="text-[12.5px] sm:text-[13px] leading-relaxed text-ink/90">
+                      <p className="text-[14.5px] sm:text-[15px] leading-[1.7] text-ink/90">
                         {practiceOf(card, lang)}
                       </p>
                     </div>
@@ -838,7 +838,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                       {tagsOf(card, lang).map((tag) => (
                         <span
                           key={tag}
-                          className="text-[10.5px] sm:text-[11px] bg-paperMuted text-inkMuted px-2.5 py-1 rounded-md"
+                          className="text-[11.5px] sm:text-[12.5px] bg-paperMuted text-inkMuted px-2.5 py-1 rounded-md"
                         >
                           #{tag}
                         </span>
@@ -857,14 +857,14 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                         <button
                           type="button"
                           onClick={() => setIsFlipped(false)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11.5px] text-inkMuted hover:bg-paperMuted transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12.5px] text-inkMuted hover:bg-paperMuted transition-colors"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           {isKo ? '앞면' : 'Back'}
                         </button>
                         <Link
                           href={`/${lang}/card/${card.id}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11.5px] text-inkMuted hover:bg-paperMuted transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12.5px] text-inkMuted hover:bg-paperMuted transition-colors"
                         >
                           {isKo ? '전체 보기' : 'Full page'}
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -877,7 +877,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                           onClick={handleKakaoShare}
                           disabled={kakaoBusy}
                           aria-label={isKo ? '카카오톡으로 공유' : 'Share on KakaoTalk'}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-[7px] rounded-full text-[11.5px] font-semibold bg-[#FEE500] text-[#3C1E1E] hover:bg-[#F7DC00] active:scale-95 disabled:opacity-60 transition-all"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-[7px] rounded-full text-[12.5px] font-semibold bg-[#FEE500] text-[#3C1E1E] hover:bg-[#F7DC00] active:scale-95 disabled:opacity-60 transition-all"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           {isKo ? '카톡 공유' : 'KakaoTalk'}
@@ -886,7 +886,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                           type="button"
                           onClick={handleShare}
                           aria-label={isKo ? '링크 공유' : 'Share link'}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-[7px] rounded-full text-[11.5px] font-medium bg-ink text-paper hover:bg-ink/90 active:scale-95 transition-all"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-[7px] rounded-full text-[12.5px] font-medium bg-ink text-paper hover:bg-ink/90 active:scale-95 transition-all"
                         >
                           {copied ? (
                             <>
@@ -913,17 +913,17 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
             <button
               type="button"
               onClick={prevCard}
-              className="flex items-center gap-1 text-[12px] text-inkMuted hover:text-ink px-2.5 py-2 rounded-lg hover:bg-paperMuted transition-colors"
+              className="flex items-center gap-1 text-[13px] text-inkMuted hover:text-ink px-2.5 py-2 rounded-lg hover:bg-paperMuted transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               {isKo ? '이전' : 'Prev'}
             </button>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-inkMuted">
+              <span className="text-[12px] font-mono text-inkMuted">
                 {positionInCategory} / {filteredCards.length}
               </span>
-              <span className="text-[10px] text-inkFaint">
+              <span className="text-[11.5px] text-inkFaint">
                 {selectedCat === 'all' ? (isKo ? '전체' : 'All') : isKo ? category.ko : category.en}
                 {selectedAge !== AGE_ALL && (
                   <> · {ageFilterLabel(selectedAge, isKo ? 'ko' : 'en')}</>
@@ -934,14 +934,14 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
             <button
               type="button"
               onClick={nextCard}
-              className="flex items-center gap-1 text-[12px] text-inkMuted hover:text-ink px-2.5 py-2 rounded-lg hover:bg-paperMuted transition-colors"
+              className="flex items-center gap-1 text-[13px] text-inkMuted hover:text-ink px-2.5 py-2 rounded-lg hover:bg-paperMuted transition-colors"
             >
               {isKo ? '다음' : 'Next'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="mt-3 text-center text-[10.5px] text-inkFaint md:hidden">
+          <p className="mt-3 text-center text-[11.5px] text-inkFaint md:hidden">
             {isKo
               ? '카드 앞면을 누르면 이야기가 펼쳐집니다 · 좌우 화살표로 넘길 수 있어요'
               : 'Tap the card to open the story · use the arrow keys to browse'}
@@ -981,15 +981,15 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className="px-2.5 py-0.5 rounded-full text-[10.5px] tracking-wide"
+                    className="px-2.5 py-0.5 rounded-full text-[11.5px] tracking-wide"
                     style={{ background: itemPalette.pill, color: itemPalette.text }}
                   >
                     {categoryOf(item, lang)}
                   </span>
-                  <span className="text-[10.5px] font-mono opacity-45">#{item.id}</span>
+                  <span className="text-[11.5px] font-mono opacity-45">#{item.id}</span>
                 </div>
 
-                <h3 className="mt-3.5 font-serif text-[15.5px] leading-[1.42] font-semibold tracking-[-0.01em] whitespace-pre-line line-clamp-3">
+                <h3 className="mt-3.5 font-serif text-[16.5px] leading-[1.42] font-semibold tracking-[-0.01em] whitespace-pre-line line-clamp-3">
                   {titleOf(item, lang)}
                 </h3>
 
@@ -1003,12 +1003,12 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
                 />
                 <div className="relative mt-auto pt-4 flex items-end justify-between gap-2">
                   <span
-                    className="text-[10.5px] leading-snug line-clamp-2"
+                    className="text-[11.5px] leading-snug line-clamp-2"
                     style={{ color: itemPalette.muted }}
                   >
                     {shortSource(item, lang)}
                   </span>
-                  <span className="shrink-0 inline-flex items-center gap-0.5 text-[10.5px] opacity-70 group-hover:opacity-100 transition-opacity">
+                  <span className="shrink-0 inline-flex items-center gap-0.5 text-[11.5px] opacity-70 group-hover:opacity-100 transition-opacity">
                     {isKo ? '읽기' : 'Read'}
                     <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                   </span>
@@ -1018,7 +1018,7 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
           })}
         </div>
 
-        <p className="mt-5 text-center text-[10.5px] text-inkFaint">
+        <p className="mt-5 text-center text-[11.5px] text-inkFaint">
           {isKo
             ? '카드를 누르면 이야기가 펼쳐집니다 · G 키로 덱 보기와 전환'
             : 'Click a card to open its story · press G to switch views'}

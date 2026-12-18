@@ -7,6 +7,7 @@
  * 시각적으로 겹치지 않게 한다. 3단락이 아닌 기존 카드(01~105)는 예전과 같은 단일 <p>로 그린다.
  *
  * `variant`: 'detail' = 카드 상세 페이지 본문 크기, 'deck' = 카드 덱 뒷면 크기.
+ * 전체 가독성 상향(2026-12-18): 덱 16/17px · 상세 17/18px 기준.
  */
 export function StoryBody({
   text,
@@ -21,13 +22,13 @@ export function StoryBody({
     .filter(Boolean);
 
   if (paragraphs.length !== 3) {
-    // 기존 105장(단일 문단)과 100% 호환 — 원래 쓰던 클래스 그대로.
+    // 기존 105장(단일 문단)과 100% 호환 — 단일 문단도 같은 기준으로 상향.
     return (
       <p
         className={
           variant === 'detail'
-            ? 'font-serif text-[15px] leading-[1.95] text-ink/85 whitespace-pre-line'
-            : 'font-serif text-[13.5px] sm:text-[14px] leading-[1.85] text-ink/85 whitespace-pre-line'
+            ? 'font-serif text-[17px] sm:text-[18px] leading-[1.9] text-ink/85 whitespace-pre-line'
+            : 'font-serif text-[16px] sm:text-[17px] leading-[1.85] text-ink/85 whitespace-pre-line'
         }
       >
         {text}
@@ -40,13 +41,13 @@ export function StoryBody({
   if (variant === 'detail') {
     return (
       <div className="space-y-4">
-        <p className="font-serif text-[15px] leading-[1.95] text-ink/85 whitespace-pre-line">
+        <p className="font-serif text-[17px] sm:text-[18px] leading-[1.9] text-ink/85 whitespace-pre-line">
           {intro}
         </p>
-        <p className="rounded-xl bg-paperMuted/55 border border-borderSoft/70 px-4 py-3 font-sans text-[13.5px] leading-[1.85] text-ink/85 whitespace-pre-line">
+        <p className="rounded-xl bg-paperMuted/55 border border-borderSoft/70 px-4 py-3 font-sans text-[15px] sm:text-[16px] leading-[1.82] text-ink/85 whitespace-pre-line">
           {evidence}
         </p>
-        <p className="font-serif text-[15px] leading-[1.95] text-ink/85 whitespace-pre-line">
+        <p className="font-serif text-[17px] sm:text-[18px] leading-[1.9] text-ink/85 whitespace-pre-line">
           {ending}
         </p>
       </div>
@@ -55,13 +56,13 @@ export function StoryBody({
 
   return (
     <div className="space-y-3.5">
-      <p className="font-serif text-[13.5px] sm:text-[14px] leading-[1.85] text-ink/85 whitespace-pre-line">
+      <p className="font-serif text-[16px] sm:text-[17px] leading-[1.85] text-ink/85 whitespace-pre-line">
         {intro}
       </p>
-      <p className="rounded-xl bg-paperMuted/55 border border-borderSoft/70 px-3.5 py-2.5 font-sans text-[12.5px] sm:text-[13px] leading-[1.8] text-ink/85 whitespace-pre-line">
+      <p className="rounded-xl bg-paperMuted/55 border border-borderSoft/70 px-3.5 py-2.5 font-sans text-[14.5px] sm:text-[15.5px] leading-[1.78] text-ink/85 whitespace-pre-line">
         {evidence}
       </p>
-      <p className="font-serif text-[13.5px] sm:text-[14px] leading-[1.85] text-ink/85 whitespace-pre-line">
+      <p className="font-serif text-[16px] sm:text-[17px] leading-[1.85] text-ink/85 whitespace-pre-line">
         {ending}
       </p>
     </div>

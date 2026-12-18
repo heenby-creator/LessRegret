@@ -257,10 +257,10 @@ export default function CardInteractions({
   return (
     <section id="empathy" aria-labelledby={`empathy-heading-${cardId}`} className="mt-8">
       <div className="rounded-2xl border border-borderSoft bg-paperMuted/45 px-5 py-5">
-        <p className="text-[10px] tracking-[0.16em] text-accentGold font-semibold">{copy.eyebrow}</p>
+        <p className="text-[12px] tracking-[0.16em] text-accentGold font-semibold">{copy.eyebrow}</p>
         <h2
           id={`empathy-heading-${cardId}`}
-          className="mt-1.5 font-serif text-[16.5px] leading-snug text-ink"
+          className="mt-1.5 font-serif text-[18px] leading-snug text-ink"
         >
           {copy.heading}
         </h2>
@@ -273,7 +273,7 @@ export default function CardInteractions({
             disabled={empathy.busy || empathy.pressed}
             aria-pressed={empathy.pressed}
             aria-label={copy.relate}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[12.5px] font-medium transition-all ${
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[14px] font-medium transition-all ${
               empathy.pressed
                 ? 'border-transparent text-ink'
                 : 'border-borderSoft bg-paper text-ink hover:-translate-y-[1px] hover:border-accentGold/60 active:translate-y-0 disabled:opacity-70'
@@ -290,11 +290,11 @@ export default function CardInteractions({
             />
             {empathy.pressed ? copy.related : copy.relate}
             {typeof count === 'number' && count > 0 && (
-              <span className="font-mono text-[11px] text-inkMuted tabular-nums">{count}</span>
+              <span className="font-mono text-[12px] text-inkMuted tabular-nums">{count}</span>
             )}
           </button>
 
-          <p className="text-[11.5px] text-inkMuted">
+          <p className="text-[13px] text-inkMuted">
             {typeof count === 'number' && count > 0
               ? copy.countOne(count)
               : empathy.pressed
@@ -302,17 +302,17 @@ export default function CardInteractions({
               : copy.countZero}
           </p>
         </div>
-        {empathy.failed && <p className="mt-2 text-[11px] text-[#A6543F]">{copy.errors.network}</p>}
+        {empathy.failed && <p className="mt-2 text-[12.5px] text-[#A6543F]">{copy.errors.network}</p>}
 
         {/* ── 오늘 나의 한 줄 다짐 ── */}
         <div id="pledge" className="mt-5 border-t border-borderSoft pt-4 scroll-mt-24">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-serif text-[14.5px] text-ink">{copy.pledgeHeading}</h3>
-            <span className="text-[10.5px] text-inkFaint tabular-nums">
+            <h3 className="font-serif text-[16px] text-ink">{copy.pledgeHeading}</h3>
+            <span className="text-[12px] text-inkFaint tabular-nums">
               {copy.counter(length)}
             </span>
           </div>
-          <p className="mt-1 text-[11.5px] text-inkMuted">{copy.pledgeHelper}</p>
+          <p className="mt-1 text-[13px] text-inkMuted">{copy.pledgeHelper}</p>
 
           <form onSubmit={handleSubmit} className="mt-2.5">
             <label className="sr-only" htmlFor={`pledge-input-${cardId}`}>
@@ -336,11 +336,11 @@ export default function CardInteractions({
               maxLength={PLEDGE_MAX_LENGTH}
               placeholder={copy.placeholder}
               aria-invalid={Boolean(formError)}
-              className="w-full resize-none rounded-xl border border-borderSoft bg-paper px-3.5 py-3 font-serif text-[13.5px] leading-relaxed text-ink placeholder:text-inkFaint/80 focus:border-accentGold/70 focus:outline-none focus:ring-2 focus:ring-accentGold/15"
+              className="w-full resize-none rounded-xl border border-borderSoft bg-paper px-3.5 py-3 font-serif text-[15px] leading-relaxed text-ink placeholder:text-inkFaint/80 focus:border-accentGold/70 focus:outline-none focus:ring-2 focus:ring-accentGold/15"
             />
 
             <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-[10.5px] text-inkFaint">
+              <p className="text-[12px] text-inkFaint">
                 {formError ? (
                   <span className="text-[#A6543F]">{formError}</span>
                 ) : isKo ? (
@@ -352,7 +352,7 @@ export default function CardInteractions({
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[12px] font-medium text-paper transition-all hover:bg-ink/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:border disabled:border-borderSoft disabled:bg-transparent disabled:text-inkFaint"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-paper transition-all hover:bg-ink/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:border disabled:border-borderSoft disabled:bg-transparent disabled:text-inkFaint"
               >
                 {submitting ? (
                   copy.submitting
@@ -368,7 +368,7 @@ export default function CardInteractions({
 
           {/* ── 최근 다짐 ── */}
           <div className="mt-5">
-            <p className="text-[10px] tracking-[0.14em] text-inkFaint font-semibold">
+            <p className="text-[12px] tracking-[0.14em] text-inkFaint font-semibold">
               {copy.recent}
               {pledges.length > 0 && <span className="ml-1.5 font-mono">{pledges.length}</span>}
             </p>
@@ -381,21 +381,21 @@ export default function CardInteractions({
             )}
 
             {status === 'error' && (
-              <p className="mt-2.5 text-[11.5px] text-inkMuted">{copy.loadError}</p>
+              <p className="mt-2.5 text-[13px] text-inkMuted">{copy.loadError}</p>
             )}
 
             {status === 'ready' && pledges.length === 0 && (
-              <p className="mt-2.5 font-serif text-[12.5px] leading-relaxed text-inkMuted">{copy.empty}</p>
+              <p className="mt-2.5 font-serif text-[14px] leading-relaxed text-inkMuted">{copy.empty}</p>
             )}
 
             {pledges.length > 0 && (
               <ul className="mt-1 divide-y divide-borderSoft/70">
                 {pledges.map((pledge) => (
                   <li key={pledge.id} className={`py-2.5 ${pledge.id === freshId ? 'animate-card-in' : ''}`}>
-                    <p className="font-serif text-[13px] leading-[1.7] text-ink/90 break-words">
+                    <p className="font-serif text-[14.5px] leading-[1.7] text-ink/90 break-words">
                       {pledge.text}
                     </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-inkFaint">
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-inkFaint">
                       {now !== null && <span>{relativeTime(pledge.createdAt, lang, now)}</span>}
                       <span aria-hidden>·</span>
                       <span>{copy.anonymous}</span>
@@ -443,7 +443,7 @@ export function EmpathyStrip({ cardId, lang }: { cardId: string; lang: string })
         onClick={empathy.press}
         disabled={empathy.busy || empathy.pressed}
         aria-pressed={empathy.pressed}
-        className="inline-flex items-center gap-1.5 text-[11.5px] text-inkMuted transition-colors hover:text-ink disabled:opacity-80"
+        className="inline-flex items-center gap-1.5 text-[12.5px] text-inkMuted transition-colors hover:text-ink disabled:opacity-80"
       >
         <Heart
           className="w-3.5 h-3.5"
@@ -458,13 +458,13 @@ export function EmpathyStrip({ cardId, lang }: { cardId: string; lang: string })
           ? '나도 공감해요'
           : 'I relate to this'}
         {typeof count === 'number' && count > 0 && (
-          <span className="font-mono text-[10.5px] text-inkFaint tabular-nums">{count}</span>
+          <span className="font-mono text-[11.5px] text-inkFaint tabular-nums">{count}</span>
         )}
       </button>
 
       <Link
         href={`/${lang}/card/${cardId}#pledge`}
-        className="inline-flex items-center gap-1 text-[11.5px] text-accentGold hover:underline"
+        className="inline-flex items-center gap-1 text-[12.5px] text-accentGold hover:underline"
       >
         {isKo ? '한 줄 다짐' : 'One-line pledge'}
         <ArrowRight className="w-3 h-3" />
