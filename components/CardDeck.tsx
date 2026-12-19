@@ -509,32 +509,36 @@ export default function CardDeck({ cards, lang }: CardDeckProps) {
     <div ref={deckRef} className="w-full max-w-5xl mx-auto px-4 pt-5 pb-10">
       {/* 카테고리 탭 */}
       <div className="max-w-xl mx-auto w-full">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none md:flex-wrap md:overflow-visible">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none md:grid md:grid-cols-7 md:gap-1.5 md:overflow-visible">
           <button
             type="button"
             onClick={() => selectCategory('all')}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-[14px] transition-colors ${
+            className={`shrink-0 flex flex-col items-center justify-center px-2 py-2 rounded-2xl transition-colors ${
               selectedCat === 'all'
                 ? 'bg-ink text-paper font-medium'
                 : 'bg-paperMuted text-inkMuted hover:text-ink'
             }`}
           >
-            {isKo ? '전체' : 'All'}
-            <span className="ml-1 text-[12px] opacity-60">{cards.length}</span>
+            <span className="text-[12.5px] sm:text-[13px] leading-tight whitespace-nowrap">
+              {isKo ? '전체' : 'All'}
+            </span>
+            <span className="mt-0.5 text-[11.5px] leading-none opacity-65 tabular-nums">{cards.length}</span>
           </button>
           {CATEGORIES.map((cat) => (
             <button
               key={cat.slug}
               type="button"
               onClick={() => selectCategory(cat.slug)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-[14px] transition-colors ${
+              className={`shrink-0 flex flex-col items-center justify-center px-2 py-2 rounded-2xl transition-colors ${
                 selectedCat === cat.slug
                   ? 'bg-ink text-paper font-medium'
                   : 'bg-paperMuted text-inkMuted hover:text-ink'
               }`}
             >
-              {isKo ? cat.ko : cat.shortEn}
-              <span className="ml-1 text-[12px] opacity-60">{counts[cat.slug]}</span>
+              <span className="text-[12.5px] sm:text-[13px] leading-tight whitespace-nowrap">
+                {isKo ? cat.ko : cat.shortEn}
+              </span>
+              <span className="mt-0.5 text-[11.5px] leading-none opacity-65 tabular-nums">{counts[cat.slug]}</span>
             </button>
           ))}
         </div>
