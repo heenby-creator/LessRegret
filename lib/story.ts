@@ -53,8 +53,23 @@ export const STORY_AGE_GROUPS: StoryAgeGroup[] = [
 
 export const STORY_AGE_VALUES: string[] = STORY_AGE_GROUPS.map((g) => g.value);
 
-/** 저장 상태 — 채택 전에는 모두 pending. (검수 후 featured / archived 로 바꾼다) */
+/** 저장 상태 — 채택 전에는 모두 pending. (관리자 페이지에서 reviewed / published / archived 로 바꾼다) */
 export const STORY_STATUS_PENDING = 'pending';
+
+/** 사연 상태 — 관리자 페이지(`/admin/submissions`)에서만 바꾼다. */
+export const SUBMISSION_STATUSES = ['pending', 'reviewed', 'published', 'archived'] as const;
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+
+export const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus, string> = {
+  pending: '대기',
+  reviewed: '검토중',
+  published: '반영완료',
+  archived: '보관',
+};
+
+export function isSubmissionStatus(value: unknown): value is SubmissionStatus {
+  return typeof value === 'string' && (SUBMISSION_STATUSES as readonly string[]).includes(value);
+}
 
 export type SubmissionErrorCode =
   | 'invalid_category'

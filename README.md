@@ -165,3 +165,19 @@ public/images/               챕터별 점묘 배경(bg-career·money·family·h
 - 최상위 `cards.json` (새 버전은 `data/cards.json` 만 사용)
 
 도메인: `NEXT_PUBLIC_SITE_URL` 환경변수로 canonical 주소의 기준을 바꿀 수 있다 (기본값 `https://www.lessregret.life`). 값이 non-www(`https://lessregret.life`)로 들어와도 `lib/categories.ts` 의 `SITE_URL` 이 www 로 정규화한다 — non-www 는 308 리다이렉트를 타서 카톡 썸네일이 빠지기 때문이다.
+
+## 사연 관리자 페이지 (`/admin/submissions`)
+
+`story_submissions`(Neon Postgres)에 접수된 사연을 직접 열람·관리하는 비공개 화면이다. 공개 페이지(`app/[lang]/*`)와 완전히 분리돼 있고, 검색엔진 색인을 막는다(`noindex, nofollow` · `robots.txt` 의 `Disallow: /admin`). 사이트 헤더·푸터·GA4 는 싣지 않는다.
+
+- **환경변수 `ADMIN_TOKEN`** (서버 전용, Vercel 대시보드에서 설정 후 재배포)
+  - 값이 없거나 비어 있으면 항상 닫힌 상태(fail-closed)다 — 로그인은 `503`, 목록 API 는 `401`.
+  - 비밀번호는 `POST /api/admin/login` → `crypto.timingSafeEqual` 상수 시간 비교 → 서명된 세션 쿠키를 발급한다.
+  - 쿠키(`lr_admin`): 토큰 원문 대신 `<만료시각>.<HMAC-SHA256 서명>` 이 들어가고, `HttpOnly · SameSite=Lax · Secure(프로덕션) · Path=/ · Max-Age 12시간`. `ADMIN_TOKEN` 을 바꾸면 이전 쿠키는 모두 무효가 된다.
+  - `POST /api/admin/logout` 은 쿠키를 즉시 만료시킨다. 같은 IP 의 로그인 시도는 10분에 10번으로 제한한다.
+  - URL 쿼리(`?token=…`) 인증은 쓰지 않는다.
+- **API**: `GET /api/admin/submissions`(인증 필수, `?status=pending|reviewed|published|archived`, 응답 `{ submissions, counts, storage }`, `Cache-Control: no-store`, 최대 200건), `PATCH /api/admin/submissions/[id]`(`{ status }` 변경 — 허용 상태 `pending | reviewed | published | archived`).
+- **화면**: 비밀번호 카드 → 로그인 후 전체/대기/검토중/반영완료/보관 필터 칩 + 새로고침·로그아웃 + 카드형 목록(id·접수 일시(KST)·언어·카테고리·연령대·사연 본문·한 줄 교훈·이메일·원탭 상태 변경). 로컬에 DB 가 없으면 인메모리 저장소로 동작하며, 화면에 `인메모리 저장소 · DB 미연결` 배지가 뜬다.
+- **확인 방법**: `https://www.lessregret.life/admin/submissions` → 비로그인 시 `GET /api/admin/submissions` 는 `401`. 로그인 후에는 사연이 12시간 동안 보인다(같은 쿠키로 API 가 응답).
+
+관련 파일: `lib/admin-auth.ts`, `lib/db.ts`(`listSubmissions`·`updateSubmissionStatus`·`countSubmissionsByStatus`), `lib/story.ts`(`SUBMISSION_STATUSES`), `app/admin/layout.tsx`, `app/admin/submissions/page.tsx`, `components/AdminSubmissionsClient.tsx`, `app/api/admin/*`, `middleware.ts`(`/admin` 은 언어 리다이렉트 제외), `app/robots.ts`.

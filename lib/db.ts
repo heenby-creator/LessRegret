@@ -11,6 +11,7 @@
  * 저장소 선택 결과는 모든 응답의 `storage` 필드('postgres' | 'memory')로 돌려준다.
  */
 import { neon } from '@neondatabase/serverless';
+import type { SubmissionStatus } from '@/lib/story';
 
 export type StorageMode = 'postgres' | 'memory';
 
@@ -402,6 +403,169 @@ export async function countSubmissions(status?: string): Promise<{ count: number
       : store.submissions.length;
     return { count, storage: 'memory' };
   }
+}
+
+/* ── 관리자: 사연 목록·상태 변경 ───────────────────────────── */
+
+export interface ListSubmissionsResult {
+  submissions: StoredSubmission[];
+  storage: StorageMode;
+}
+
+export interface SubmissionCounts {
+  total: number;
+  pending: number;
+  reviewed: number;
+  published: number;
+  archived: number;
+}
+
+/** 사연 목록 — 최신순(created_at DESC, id DESC). 최대 200건. */
+export async function listSubmissions(options: {
+  status?: SubmissionStatus | null;
+  limit?: number;
+} = {}): Promise<ListSubmissionsResult> {
+  const limit = Math.min(Math.max(1, Math.floor(options.limit ?? 200)), 200);
+  const status = options.status ?? null;
+  const sql = getSql();
+  if (!sql || !(await ensureSchema(sql))) {
+    return { submissions: memoryListSubmissions(status, limit), storage: 'memory' };
+  }
+
+  try {
+    const rows = status
+      ? ((await sql`
+          SELECT id, lang, category, age_group, story, takeaway, contact, status, created_at
+            FROM story_submissions
+           WHERE status = ${status}
+           ORDER BY created_at DESC, id DESC
+           LIMIT ${limit}
+        `) as SubmissionRow[])
+      : ((await sql`
+          SELECT id, lang, category, age_group, story, takeaway, contact, status, created_at
+            FROM story_submissions
+           ORDER BY created_at DESC, id DESC
+           LIMIT ${limit}
+        `) as SubmissionRow[]);
+    return { submissions: rows.map(submissionFromRow), storage: 'postgres' };
+  } catch (error) {
+    console.warn('[lessregret] 사연 목록 조회 실패 — 인메모리 저장소로 응답합니다.', error);
+    return { submissions: memoryListSubmissions(status, limit), storage: 'memory' };
+  }
+}
+
+/** 사연 한 건의 상태를 바꾼다. 없는 id 면 submission 은 null. */
+export async function updateSubmissionStatus(
+  id: string,
+  status: SubmissionStatus
+): Promise<{ submission: StoredSubmission | null; storage: StorageMode }> {
+  const sql = getSql();
+  const store = memory();
+  if (!sql || !(await ensureSchema(sql))) {
+    const row = store.submissions.find((s) => String(s.id) === String(id));
+    if (!row) return { submission: null, storage: 'memory' };
+    row.status = status;
+    return { submission: { ...row, id: String(row.id) }, storage: 'memory' };
+  }
+
+  try {
+    const rows = (await sql`
+      UPDATE story_submissions
+         SET status = ${status}
+       WHERE id = ${id}::bigint
+      RETURNING id, lang, category, age_group, story, takeaway, contact, status, created_at
+    `) as SubmissionRow[];
+    const row = rows[0];
+    if (!row) return { submission: null, storage: 'postgres' };
+    return { submission: submissionFromRow(row), storage: 'postgres' };
+  } catch (error) {
+    console.warn('[lessregret] 사연 상태 변경 실패 — 인메모리 저장소로 시도합니다.', error);
+    const row = store.submissions.find((s) => String(s.id) === String(id));
+    if (!row) return { submission: null, storage: 'memory' };
+    row.status = status;
+    return { submission: { ...row, id: String(row.id) }, storage: 'memory' };
+  }
+}
+
+/** 상태별 사연 수 — 요약 칩에 쓴다. */
+export async function countSubmissionsByStatus(): Promise<{
+  counts: SubmissionCounts;
+  storage: StorageMode;
+}> {
+  const sql = getSql();
+  if (!sql || !(await ensureSchema(sql))) {
+    return { counts: memorySubmissionCounts(), storage: 'memory' };
+  }
+
+  try {
+    const rows = (await sql`
+      SELECT status, COUNT(*)::int AS count FROM story_submissions GROUP BY status
+    `) as { status: string; count: number }[];
+    const counts: SubmissionCounts = { total: 0, pending: 0, reviewed: 0, published: 0, archived: 0 };
+    for (const row of rows) {
+      const count = Number(row.count ?? 0);
+      counts.total += count;
+      if (row.status in counts && row.status !== 'total') {
+        counts[row.status as keyof SubmissionCounts] = count;
+      }
+    }
+    return { counts, storage: 'postgres' };
+  } catch (error) {
+    console.warn('[lessregret] 사연 상태별 수 조회 실패 — 인메모리 저장소로 응답합니다.', error);
+    return { counts: memorySubmissionCounts(), storage: 'memory' };
+  }
+}
+
+interface SubmissionRow {
+  id: string | number;
+  lang: string;
+  category: string;
+  age_group: string;
+  story: string;
+  takeaway: string | null;
+  contact: string | null;
+  status: string;
+  created_at: unknown;
+}
+
+function submissionFromRow(row: SubmissionRow): StoredSubmission {
+  return {
+    id: String(row.id),
+    lang: row.lang,
+    category: row.category,
+    ageGroup: row.age_group,
+    story: row.story,
+    takeaway: row.takeaway,
+    contact: row.contact,
+    status: row.status,
+    createdAt: iso(row.created_at),
+  };
+}
+
+function memoryListSubmissions(status: SubmissionStatus | null, limit: number): StoredSubmission[] {
+  const store = memory();
+  return store.submissions
+    .filter((s) => !status || s.status === status)
+    .slice()
+    .sort((a, b) => {
+      const at = Date.parse(a.createdAt);
+      const bt = Date.parse(b.createdAt);
+      if (at !== bt) return bt - at;
+      return b.id - a.id;
+    })
+    .slice(0, limit)
+    .map((s) => ({ ...s, id: String(s.id) }));
+}
+
+function memorySubmissionCounts(): SubmissionCounts {
+  const store = memory();
+  const counts: SubmissionCounts = { total: store.submissions.length, pending: 0, reviewed: 0, published: 0, archived: 0 };
+  for (const s of store.submissions) {
+    if (s.status in counts && s.status !== 'total') {
+      counts[s.status as keyof SubmissionCounts] += 1;
+    }
+  }
+  return counts;
 }
 
 /* ── 간단한 레이트리밋 (인스턴스 단위) ─────────────────────────
